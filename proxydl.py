@@ -598,7 +598,8 @@ def cmd_download(
 
     if not parallel:
         print("  mode: single stream")
-        return _download_stream(url, out, info, opener, args, completed)
+        return _download_stream(url, out, info, opener, args, completed,
+                                on_update=on_update, cancel_event=cancel_event)
 
     print("  mode: %d segments x %s | block %s" % (
         len(ranges), human(chunk), human(READ_BLOCK)
@@ -732,29 +733,51 @@ def _download_stream(
     opener: urllib.request.OpenerDirector,
     args: argparse.Namespace,
     completed: set,
+    on_update=None,
+    cancel_event: Optional[threading.Event] = None,
 ) -> int:
     """Fallback for servers without Range support."""
     existing = os.path.getsize(out) if os.path.exists(out) else 0
     mode = "ab" if (existing and not args.no_resume) else "wb"
     headers = {"Range": "bytes=%d-" % existing} if mode == "ab" else {}
+    if args.sha256 and existing:
+        headers["User-Agent"] = USER_AGENT
     resp = http_open(opener, request(url, headers), args.timeout, args.retries, "download")
+    quiet = bool(getattr(args, "quiet", False))
     with resp, open(out, mode) as fh:
         if mode == "ab" and resp.status != 206:
             raise ProxyDLError("server cannot resume; use --no-resume")
         total = existing + int(resp.headers.get("Content-Length", 0))
-        progress = Progress(total)
+        progress = Progress(total, listener=on_update, quiet=quiet)
         progress.reset(existing)
         progress.render(force=True)
+        # streamed hash only when starting fresh; on resume we must re-read disk
+        hasher = hashlib.sha256() if (args.sha256 and not existing) else None
+        if hasher is not None and mode == "wb":
+            pass  # hasher starts at byte 0, matching a fresh file
+        pending = 0
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                raise _Cancelled()
             block = resp.read(READ_BLOCK)
             if not block:
                 break
             fh.write(block)
-            progress.add(len(block))
+            if hasher is not None:
+                hasher.update(block)
+            pending += len(block)
+            if pending >= 1024 * 1024:
+                progress.add(pending)
+                pending = 0
             progress.render()
+        if pending:
+            progress.add(pending)
         progress.finish()
+    if cancel_event is not None and cancel_event.is_set():
+        print("\ncancelled - progress saved, re-run to resume")
+        return 130
     if args.sha256:
-        digest = sha256_file(out)
+        digest = hasher.hexdigest() if hasher is not None else sha256_file(out)
         if digest.lower() != args.sha256.lower():
             raise ProxyDLError("SHA-256 mismatch: got %s, expected %s" % (digest, args.sha256))
         print("  SHA-256 OK")

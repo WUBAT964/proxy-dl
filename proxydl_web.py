@@ -29,6 +29,35 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS: Dict[str, dict] = {}
 JOB_LOCK = threading.Lock()
 JOB_SEQ = [0]
+HISTORY_FILE = os.path.join(HERE, ".history.json") if "HERE" in globals() else None
+
+
+def _history_path() -> str:
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".history.json")
+
+
+def append_history(entry: dict) -> None:
+    """Keep the last 100 completed jobs in a local JSON file."""
+    try:
+        path = _history_path()
+        items = []
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as fh:
+                items = json.load(fh)
+        items.insert(0, entry)
+        del items[100:]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(items, fh, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+
+
+def read_history() -> list:
+    try:
+        with open(_history_path(), "r", encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return []
 
 
 def new_job() -> str:
@@ -136,6 +165,14 @@ def run_job(jid: str, data: dict) -> None:
             job["total"] = max(job["total"], 1)
             if rc == 0:
                 job["done"] = job["total"]
+        append_history({
+            "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "mode": mode,
+            "url": data.get("url", ""),
+            "output": data.get("output") or data.get("file") or "",
+            "status": job["status"],
+            "bytes": job["done"],
+        })
     except Exception as exc:
         append_log(jid, "error: %s" % exc)
         with JOB_LOCK:
@@ -186,6 +223,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/health":
             self._json({"ok": True, "version": proxydl.__version__})
+            return
+        if path == "/api/history":
+            self._json(read_history())
             return
         self._json({"error": "not found"}, 404)
 

@@ -1,0 +1,81 @@
+# Changelog
+
+All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [1.5.0] - 2026-12-05
+
+### Fixed
+- Single-stream downloads no longer emit `\r` progress artifacts into the Web UI log (quiet mode + listener now passed through)
+
+### Added
+- UI settings persistence via localStorage (directory, proxy, workers, mode, etc.)
+- Download history panel (`/api/history`, last 100 jobs, local `.history.json`)
+- Optional desktop notifications on job completion
+- Streamed SHA-256 and cancellation for single-stream downloads too
+- This CHANGELOG
+
+## [1.4.2] - 2026-12-05
+
+### Added
+- One-click Cookie reader (`cookie_helper.py`) with browser auto-detection
+- Browser support matrix: Firefox (plaintext), Chrome/Edge v10-v11 (DPAPI+AES-GCM), Brave/Chromium, multi-profile, macOS/Linux paths
+- Honest errors for app-bound encryption (v20/v21) and locked browser databases
+- `/api/cookie/auto` endpoint + UI "Auto-read" button with domain auto-detection
+
+## [1.4.1] - 2026-12-05
+
+### Added
+- Simple / Advanced UI modes (remembered via localStorage)
+- Redesigned dark UI: cards, tabs, large progress with ETA, colour-coded logs
+- In-app Cookie acquisition guide (zh/en)
+
+### Fixed
+- Verified end-to-end download through the browser UI
+
+## [1.4.0] - 2026-12-05
+
+### Added
+- Streamed SHA-256: hash segments in order during transfer, no disk re-read (~40s saved on 8GB)
+- Batched progress updates (1 lock per ~1MB instead of per 256KB block)
+
+## [1.3.0] - 2026-12-05
+
+### Added
+- HTTP keep-alive connection reuse (`PersistentFetcher`) with per-thread connections
+- `--no-keepalive` escape hatch
+- Benchmark: 21→5 TCP connections (4.2x), 0.44s→0.29s (1.51x)
+
+## [1.2.1] - 2026-12-04
+
+### Added
+- International cloud drives: Google Drive, OneDrive/SharePoint, Dropbox, pCloud
+- MEGA honest-error guidance (client-side encryption)
+- Optional JS-rendering backend (`netdisk_browser.py`, Playwright/Selenium)
+
+### Changed
+- Aliyun Drive adapter fails honestly (consumer API endpoints rotate)
+
+## [1.2.0] - 2026-12-04
+
+### Added
+- Cloud share resolver (`netdisk.py`) with access codes: Baidu, Quark, Lanzou, direct links
+- Web UI share-link panel: resolve → select files → batch download
+- `extra_headers` passthrough (Cookie/UA) through probe, range requests and downloads
+- Simplified Chinese / English UI and READMEs
+- Redesigned download icon (classic arrow + tray, anti-aliased)
+
+## [1.1.0] - 2026-12-04
+
+### Added
+- Streaming block transfer (constant memory, O(workers × 256KB))
+- Byte-accurate reconnect after mid-stream drops
+- Parallel verify/repair with `-w`
+- Throttled state writes (≤1/sec), EMA-smoothed speed, per-thread openers
+- Browser UI (`proxydl_web.py`), tkinter UI (`proxydl_gui.py`)
+- Standalone Windows exe via PyInstaller; cross-platform launchers
+
+## [1.0.0] - 2026-12-04
+
+### Added
+- Initial CLI: explicit proxy, segmented parallel download, resume, HTTP Range verification and repair, SHA-256, exponential backoff
+- 12 unit tests covering probing, download, resume, verify/repair, streaming and mid-stream resume

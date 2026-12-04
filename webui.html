@@ -239,6 +239,7 @@
       <label><input type="checkbox" id="resume" checked> <span data-i18n="resume">断点续传</span></label>
       <label><input type="checkbox" id="repair"> <span data-i18n="repair">修复损坏段(校验时)</span></label>
       <label><input type="checkbox" id="insecure"> <span data-i18n="insecure">跳过 TLS 证书校验</span></label>
+      <label><input type="checkbox" id="notify" checked> <span data-i18n="notifyOpt">完成后通知</span></label>
     </div>
     <div class="btns" id="directBtns">
       <button class="primary" id="b-download" data-i18n="download">开始下载</button>
@@ -259,6 +260,15 @@
       <span id="done-bytes">0 B</span>
       <span id="total-bytes">—</span>
     </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2 style="display:flex;justify-content:space-between;align-items:center">
+      <span data-i18n="history">最近下载 / HISTORY</span>
+      <button class="link-btn" id="b-togglehist" data-i18n="showHide">显示 / 隐藏</button>
+    </h2>
+    <div id="historyBox" style="display:none"><div class="hint" data-i18n="loading">加载中…</div></div>
   </div>
 
   <!-- LOG -->
@@ -298,7 +308,7 @@
       sha:"SHA-256",shaPh:"可选，下载后校验",options:"选项 / OPTIONS",workers:"并发数",chunk:"分段大小",
       timeout:"超时(秒)",retries:"重试次数",resume:"断点续传",repair:"修复损坏段(校验时)",
       insecure:"跳过 TLS 证书校验",download:"开始下载",verify:"校验 / 修复",info:"查看文件信息",
-      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",
+      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",history:"最近下载 / HISTORY",showHide:"显示 / 隐藏",loading:"加载中…",noHistory:"暂无下载记录",notifyOpt:"完成后通知",
       running:"运行中",done:"完成",failed:"失败",cancelled:"已取消",cancelling:"取消中…",
       errUrl:"请输入 http:// 或 https:// 开头的 URL",errStart:"错误",
       eta:"剩余 %s",unitB:"B",unitS:"/s",noOutput:"—"
@@ -322,7 +332,7 @@
       sha:"SHA-256",shaPh:"Optional, verified after download",options:"OPTIONS",workers:"Workers",chunk:"Segment",
       timeout:"Timeout (s)",retries:"Retries",resume:"Resume",repair:"Repair bad blocks (verify)",
       insecure:"Skip TLS verification",download:"Download",verify:"Verify / Repair",info:"File info",
-      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",
+      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",history:"RECENT DOWNLOADS",showHide:"Show / Hide",loading:"Loading…",noHistory:"No downloads yet",notifyOpt:"Notify on completion",
       running:"Running",done:"Done",failed:"Failed",cancelled:"Cancelled",cancelling:"Cancelling…",
       errUrl:"Please enter a URL starting with http:// or https://",errStart:"Error",
       eta:"%s left",unitB:"B",unitS:"/s",noOutput:"—"
@@ -340,6 +350,24 @@
   }
   $('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang()};
   applyLang();
+
+  // --- persist settings across reloads ---
+  const SAVE_KEYS=['url','output','proxy','sha256','workers','chunk','timeout','retries',
+                   'resume','repair','insecure','notify','sUrl','sOut','code'];
+  function saveSettings(){
+    const o={};SAVE_KEYS.forEach(k=>{const e=$(k);if(e)o[k]=e.type==='checkbox'?e.checked:e.value});
+    try{localStorage.setItem('proxydl-settings',JSON.stringify(o))}catch(e){}
+  }
+  function loadSettings(){
+    try{
+      const o=JSON.parse(localStorage.getItem('proxydl-settings')||'{}');
+      SAVE_KEYS.forEach(k=>{const e=$(k);if(!e||!(k in o))return;
+        if(e.type==='checkbox')e.checked=!!o[k];else e.value=o[k]});
+    }catch(e){}
+  }
+  loadSettings();
+  document.addEventListener('change',e=>{if(e.target&&SAVE_KEYS.includes(e.target.id))saveSettings()},true);
+  document.addEventListener('input',e=>{if(e.target&&SAVE_KEYS.includes(e.target.id))saveSettings()},true);
 
   // --- mode switch (simple / advanced) ---
   function setMode(m){
@@ -428,6 +456,34 @@
     el.appendChild(span);el.scrollTop=el.scrollHeight;
   }
   $('b-clearlog').onclick=()=>{$('log').textContent=''};
+
+  // --- history panel ---
+  function loadHistory(){
+    const box=$('historyBox');
+    fetch('/api/history').then(r=>r.json()).then(items=>{
+      if(!items||!items.length){box.innerHTML='<div class="hint">'+t('noHistory')+'</div>';return}
+      let h='<div class="filelist">';
+      items.slice(0,20).forEach(it=>{
+        const cls=it.status==='done'?'l-ok':(it.status==='failed'?'l-err':'l-warn');
+        const nm=it.output?it.output.split(/[\\/]/).pop():it.url.split('/').pop();
+        h+='<div class="fileitem"><span class="fname" title="'+escapeHtml(it.url)+'">'+escapeHtml(nm)+'</span>'
+          +'<span class="fsize '+cls+'">'+(it.status==='done'?human(it.bytes):it.status)+'</span>'
+          +'<span class="fsize">'+escapeHtml(it.time||'')+'</span></div>';
+      });
+      box.innerHTML=h+'</div>';
+    }).catch(()=>{box.innerHTML='<div class="hint err">'+t('errStart')+'</div>'});
+  }
+  $('b-togglehist').onclick=()=>{
+    const box=$('historyBox');const show=box.style.display==='none';
+    box.style.display=show?'':'none';if(show)loadHistory();
+  };
+  function notify(msg){
+    if(!$('notify')||!$('notify').checked||!('Notification' in window))return;
+    try{
+      if(Notification.permission==='granted')new Notification('proxy-dl',{body:msg});
+      else if(Notification.permission==='default')Notification.requestPermission();
+    }catch(e){}
+  }
   function setState(s,cls){$('state').textContent=s;$('state').className='badge '+(cls||'')}
   function busy(b){
     ['b-download','b-verify','b-info','b-resolve','b-dlsel','b-simple'].forEach(id=>{const e=$(id);if(e)e.disabled=b});
@@ -484,6 +540,7 @@
         const m=map[s.status]||[s.status,''];
         setState(m[0],m[1]);logLine('\n== '+m[0]+' ==');
         if(s.status==='done'&&s.total>0)setProgress(s.total,s.total,s.speed);
+        notify(m[0]);
         if(onDone)onDone();
       }
     }).catch(()=>{});
