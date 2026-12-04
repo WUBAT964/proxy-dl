@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.proxydl.json
+*.part
+.DS_Store
+.idea/
+.vscode/
