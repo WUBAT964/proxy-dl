@@ -29,6 +29,17 @@ A zero-dependency downloader available as **CLI / browser UI / standalone exe**.
 
 In the "Cloud share link" panel at the top of the Web UI:
 
+**Two UI modes**: the default **Simple** mode only needs a link + one click (share links auto-detected); **Advanced** mode exposes access code, cookie, workers/chunk/verify options. The choice is remembered.
+
+**How to get a Cookie** (the "? How do I get a Cookie?" link in Advanced mode):
+1. Sign in to the drive in Chrome / Edge
+2. Press `F12` → `Network` tab
+3. Refresh, click any request in the list
+4. Right panel `Headers` → `Request Headers` → `Cookie:`
+5. Copy the **entire line** after the colon into the Cookie field
+
+Public shares usually need none; only fill it when told "login required". A Cookie is your login credential — **never share it or commit it**. It is only attached to local requests.
+
 1. Paste a share link (Google Drive / OneDrive / Dropbox / pCloud / MEGA / Baidu / Quark / Lanzou / any direct link)
 2. Enter the access code if required
 3. For drives that require login to list files, provide **your own** cookie
