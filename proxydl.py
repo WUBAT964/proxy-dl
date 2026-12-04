@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
@@ -172,6 +172,134 @@ def thread_opener(proxy: Optional[str], insecure: bool) -> urllib.request.Opener
         op = build_opener(proxy, insecure)
         _TLS.opener = op
     return op
+
+
+class PersistentFetcher:
+    """Keep-alive HTTP(S) Range client with proxy CONNECT support.
+
+    One instance per worker thread. Reuses the TCP/TLS connection across
+    segments, which removes a handshake per segment -- the dominant cost on
+    proxied downloads. Falls back to a fresh connection if the server closes
+    it, and always resumes from the exact byte position.
+    """
+
+    def __init__(self, proxy: Optional[str], insecure: bool, timeout: float,
+                 headers: Optional[Dict[str, str]] = None, retries: int = 5):
+        self.proxy = proxy or os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") \
+            or os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
+        self.insecure = insecure
+        self.timeout = timeout
+        self.retries = retries
+        self.headers = dict(headers or {})
+        self._conn = None
+        self._cache_key = None
+        self._ctx = None
+        if insecure:
+            self._ctx = ssl.create_default_context()
+            self._ctx.check_hostname = False
+            self._ctx.verify_mode = ssl.CERT_NONE
+
+    def _new_connection(self, url: str):
+        p = urllib.parse.urlparse(url)
+        host = p.hostname or ""
+        port = p.port or (443 if p.scheme == "https" else 80)
+        path_prefix = p.path or "/"
+        if self.proxy:
+            pp = urllib.parse.urlparse(self.proxy)
+            ph = pp.hostname or ""
+            pr = pp.port or (443 if pp.scheme == "https" else 80)
+            if p.scheme == "https":
+                conn = http.client.HTTPSConnection(
+                    ph, pr, timeout=self.timeout,
+                    context=self._ctx or ssl.create_default_context())
+                conn.set_tunnel(host, port)
+            else:
+                conn = http.client.HTTPConnection(ph, pr, timeout=self.timeout)
+            path_prefix = url  # absolute-form request target through proxy
+        else:
+            if p.scheme == "https":
+                conn = http.client.HTTPSConnection(
+                    host, port, timeout=self.timeout,
+                    context=self._ctx or ssl.create_default_context())
+            else:
+                conn = http.client.HTTPConnection(host, port, timeout=self.timeout)
+        return conn, path_prefix
+
+    def _ensure(self, url: str):
+        key = urllib.parse.urlparse(url).netloc
+        if self._conn is None or self._cache_key != key:
+            if self._conn is not None:
+                try:
+                    self._conn.close()
+                except Exception:
+                    pass
+            self._conn, self._path = self._new_connection(url)
+            self._cache_key = key
+        return self._conn, self._path
+
+    def close(self) -> None:
+        if self._conn is not None:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+            self._conn = None
+
+    def stream(self, url: str, start: int, end: int) -> Iterator[Tuple[int, bytes]]:
+        """Yield (offset, block); reconnect from current byte on drops."""
+        pos = start
+        attempt = 0
+        while pos <= end:
+            try:
+                conn, base = self._ensure(url)
+                hdr = dict(self.headers)
+                hdr["Range"] = "bytes=%d-%d" % (pos, end)
+                hdr.setdefault("User-Agent", USER_AGENT)
+                hdr["Connection"] = "keep-alive"
+                conn.request("GET", base, headers=hdr)
+                resp = conn.getresponse()
+                if resp.status != 206:
+                    body = resp.read(512)
+                    raise ProxyDLError(
+                        "Range not honoured (HTTP %d): %s" % (resp.status, body[:80])
+                    )
+                while pos <= end:
+                    data = resp.read(min(READ_BLOCK, end - pos + 1))
+                    if not data:
+                        raise _StreamEOF("connection closed at byte %d" % pos)
+                    yield pos, data
+                    pos += len(data)
+                resp.read()  # drain so the connection can be reused
+                return
+            except (ProxyDLError,):
+                self.close()
+                raise
+            except Exception as exc:
+                attempt += 1
+                self.close()  # connection state unknown after a failure
+                if attempt > self.retries:
+                    raise ProxyDLError(
+                        "stream failed after %d retries at byte %d: %s"
+                        % (self.retries, pos, exc)
+                    )
+                delay = min(2 ** (attempt - 1), 8)
+                sys.stderr.write(
+                    "\n  reconnect %d/%d at %s after %ds (%s)\n"
+                    % (attempt, self.retries, human(pos), delay, exc)
+                )
+                sys.stderr.flush()
+                time.sleep(delay)
+
+
+def thread_fetcher(proxy: Optional[str], insecure: bool, timeout: float,
+                   headers: Optional[Dict[str, str]] = None,
+                   retries: int = 5) -> PersistentFetcher:
+    """One persistent fetcher per worker thread."""
+    f = getattr(_TLS, "fetcher", None)
+    if f is None:
+        f = PersistentFetcher(proxy, insecure, timeout, headers, retries)
+        _TLS.fetcher = f
+    return f
 
 
 def http_open(
@@ -488,14 +616,21 @@ def cmd_download(
     reporter_thread = threading.Thread(target=_reporter, args=(progress, stop), daemon=True)
     reporter_thread.start()
 
+    use_ka = not bool(getattr(args, "no_keepalive", False))
+    extra_headers = getattr(args, "headers", None) or None
+
     def worker(index: int, start: int, end: int) -> None:
         try:
-            op = thread_opener(args.proxy, args.insecure)
             with open(out, "r+b") as fh:
-                for pos, data in iter_range(
-                    info.final_url, start, end, op, args.timeout, args.retries,
-                    getattr(args, "headers", None) or None
-                ):
+                if use_ka:
+                    fetcher = thread_fetcher(args.proxy, args.insecure,
+                                             args.timeout, extra_headers, args.retries)
+                    source = fetcher.stream(info.final_url, start, end)
+                else:
+                    op = thread_opener(args.proxy, args.insecure)
+                    source = iter_range(info.final_url, start, end, op,
+                                        args.timeout, args.retries, extra_headers)
+                for pos, data in source:
                     if cancel_event is not None and cancel_event.is_set():
                         raise _Cancelled()
                     fh.seek(pos)
@@ -636,14 +771,21 @@ def cmd_verify(
     reporter_thread.start()
     mode = "r+b" if args.repair else "rb"
 
+    verify_ka = not bool(getattr(args, "no_keepalive", False))
+    verify_headers = getattr(args, "headers", None) or None
+
     def check(index: int, start: int, end: int) -> None:
-        op = thread_opener(args.proxy, args.insecure)
         try:
             with open(args.file, mode) as fh:
-                for pos, data in iter_range(
-                    info.final_url, start, end, op, args.timeout, args.retries,
-                    getattr(args, "headers", None) or None
-                ):
+                if verify_ka:
+                    fetcher = thread_fetcher(args.proxy, args.insecure,
+                                             args.timeout, verify_headers, args.retries)
+                    source = fetcher.stream(info.final_url, start, end)
+                else:
+                    op = thread_opener(args.proxy, args.insecure)
+                    source = iter_range(info.final_url, start, end, op,
+                                        args.timeout, args.retries, verify_headers)
+                for pos, data in source:
                     if cancel_event is not None and cancel_event.is_set():
                         raise _Cancelled()
                     fh.seek(pos)
@@ -757,6 +899,8 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--chunk", type=size_int, default=DEFAULT_CHUNK, help="segment size (default: 8m)")
     d.add_argument("--no-resume", action="store_true", help="ignore saved progress")
     d.add_argument("--no-parallel", action="store_true", help="single-stream download")
+    d.add_argument("--no-keepalive", action="store_true",
+                   help="disable HTTP connection reuse (for servers that break on keep-alive)")
     d.add_argument("--sha256", help="expected SHA-256 checksum")
     d.set_defaults(func=cmd_download)
 
@@ -768,6 +912,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="parallel verification workers (default: 6)")
     v.add_argument("--segment", type=size_int, default=DEFAULT_SEGMENT, help="check segment size (default: 4m)")
     v.add_argument("--repair", action="store_true", help="overwrite bad segments with remote bytes")
+    v.add_argument("--no-keepalive", action="store_true", help="disable HTTP connection reuse")
     v.add_argument("--sha256", help="check local checksum first")
     v.set_defaults(func=cmd_verify)
 

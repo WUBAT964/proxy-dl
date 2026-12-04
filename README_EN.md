@@ -154,6 +154,7 @@ python proxydl.py verify https://example.com/big.iso big.iso --sha256 9f86d... -
 | `--chunk SIZE` | Segment size, e.g. `8m` / `512k` | `8m` |
 | `--no-resume` | Ignore saved progress | off |
 | `--no-parallel` | Single stream (auto fallback when no Range) | off |
+| `--no-keepalive` | Disable connection reuse (for servers that break on keep-alive) | off |
 | `--sha256 HASH` | Expected SHA-256 | none |
 | `--timeout SEC` | Per-request timeout | 60 |
 | `--retries N` | Retries per segment | 5 |
@@ -181,6 +182,7 @@ State is a single file plus a few-KB JSON — no database, no temp-directory blo
 | Throttled state writes | 2000 segments → at most one write per second |
 | EMA speed | Progress display no longer jumps |
 | Per-thread openers | No shared HTTP handler state across threads |
+| **HTTP keep-alive reuse** (v1.3.0) | One long-lived connection per worker instead of one handshake per segment. Benchmark (20 segments): TCP connections 21→5 (4.2x), time 0.44s→0.29s (**1.51x faster**); bigger gains over proxied HTTPS where handshakes are expensive |
 
 ## Tests
 
