@@ -6,7 +6,7 @@ Pure standard library. Python 3.8+.
 Features: explicit proxy, segmented parallel download, resume, HTTP Range
 verification and repair, SHA-256 checking, retry with backoff.
 
-v1.2.0 performance update:
+v1.2.1 performance update:
   * streaming block transfer (constant memory, no whole-segment buffering)
   * mid-stream resume from the exact byte offset after a dropped connection
   * parallel verify/repair with per-thread file handles
@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"

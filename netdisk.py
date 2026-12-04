@@ -95,10 +95,16 @@ def detect_provider(url: str) -> str:
         return "lanzou"
     if "pan.xunlei.com" in u or "xfplay" in u:
         return "xunlei"
-    if "drive.google.com" in u:
+    if "drive.google.com" in u or "docs.google.com" in u:
         return "gdrive"
-    if "1drv.ms" in u or "onedrive.live.com" in u:
+    if "1drv.ms" in u or "onedrive.live.com" in u or "sharepoint.com" in u:
         return "onedrive"
+    if "dropbox.com" in u or "db.tt" in u:
+        return "dropbox"
+    if "mega.nz" in u or "mega.co.nz" in u:
+        return "mega"
+    if "pcloud.com" in u:
+        return "pcloud"
     return "direct"
 
 
@@ -236,6 +242,235 @@ def resolve_lanzou(url: str, code: Optional[str], cookie: Optional[str],
     raise NetdiskError("无法解析蓝奏云链接，请确认提取码是否正确。")
 
 
+# ---------------------------------------------------------------- Aliyun
+def resolve_aliyun(url: str, code: Optional[str], cookie: Optional[str],
+                   timeout: float) -> List[NetdiskFile]:
+    """Aliyun Drive share page.
+
+    The share page is a SPA; its data comes from:
+      POST https://api.aliyundrive.com/v2/share/get_share_token  {share_id}
+      POST https://api.aliyundrive.com/adrive/v3/share_link/get_share_by_anonymous
+           {share_id, share_token}  (with X-Share-Token header)
+    Access code (提取码) is the share password.
+    """
+    m = re.search(r'/s/([A-Za-z0-9]+)', url)
+    if not m:
+        raise NetdiskError("无法从阿里云盘链接提取 share_id")
+    share_id = m.group(1)
+    hdr = {"User-Agent": USER_AGENT, "Content-Type": "application/json",
+           "Referer": "https://www.aliyundrive.com/"}
+    if cookie:
+        hdr["Cookie"] = cookie
+
+    def post(api_url, payload, extra=None):
+        h = dict(hdr)
+        if extra:
+            h.update(extra)
+        req = urllib.request.Request(api_url, data=json.dumps(payload).encode(),
+                                     headers=h, method="POST")
+        resp = urllib.request.urlopen(req, timeout=timeout)
+        return json.loads(resp.read().decode("utf-8", "replace"))
+
+    # Consumer aliyundrive.com has rotated its private API endpoints several
+    # times; the historic ones (v2/share/get_share_token,
+    # adrive/v3/share_link/get_share_by_anonymous) now return 404. Rather than
+    # guess, try the known endpoints and fall back to an honest, actionable
+    # message pointing at the browser backend.
+    endpoints = [
+        ("https://api.aliyundrive.com/adrive/v3/share_link/get_share_token",
+         {"share_id": share_id, "share_pwd": code or ""}),
+        ("https://api.aliyundrive.com/v2/share_link/get_share_token",
+         {"share_id": share_id, "share_pwd": code or ""}),
+    ]
+    share_token = None
+    last_err = ""
+    for api_url, payload in endpoints:
+        try:
+            res = post(api_url, payload)
+            if res.get("share_token"):
+                share_token = res["share_token"]
+                break
+            last_err = res.get("message", "")
+            if "密码" in last_err or "password" in last_err.lower():
+                raise NetdiskError("阿里云盘提取码错误或缺失，请用 --code 提供")
+        except NetdiskError:
+            raise
+        except urllib.error.HTTPError as exc:
+            last_err = "HTTP %d" % exc.code
+        except Exception as exc:
+            last_err = str(exc)
+    if not share_token:
+        raise NetdiskError(
+            "阿里云盘公开 API 端点已变更（%s）。请用 netdisk_browser.py 浏览器后端"
+            "渲染页面拿直链，或在浏览器登录后把真实直链贴给 proxy-dl。"
+            % (last_err[:80] or "404")
+        )
+    try:
+        info = post(
+            "https://api.aliyundrive.com/adrive/v3/share_link/get_share_by_anonymous",
+            {"share_id": share_id},
+            {"X-Share-Token": share_token},
+        )
+    except urllib.error.HTTPError:
+        info = {}
+    except Exception:
+        info = {}
+    if not info.get("file_infos"):
+        raise NetdiskError(
+            "拿到 share_token 但无法列文件（API 可能再次变更）。"
+            "请用 netdisk_browser.py 或提供真实直链。"
+        )
+
+    files = []
+    for item in (info.get("file_infos") or []):
+        if item.get("type") == "file":
+            files.append(NetdiskFile(item.get("name", "download"), item.get("url", ""),
+                                     item.get("size"),
+                                     {"User-Agent": USER_AGENT,
+                                      "X-Share-Token": share_token,
+                                      "Referer": "https://www.aliyundrive.com/"}))
+    if not files:
+        raise NetdiskError("阿里云盘分享里没有可下载文件（或需要登录 Cookie）")
+    return files
+
+
+# ---------------------------------------------------------------- Google Drive
+def resolve_gdrive(url: str, code: Optional[str], cookie: Optional[str],
+                   timeout: float) -> List[NetdiskFile]:
+    """Google Drive public share → uc?export=download direct link."""
+    m = re.search(r'/d/([A-Za-z0-9_-]+)', url)
+    if not m:
+        m = re.search(r'[?&]id=([A-Za-z0-9_-]+)', url)
+    if not m:
+        raise NetdiskError("无法从 Google Drive 链接提取文件 ID")
+    fid = m.group(1)
+    hdr = {"User-Agent": USER_AGENT}
+    if cookie:
+        hdr["Cookie"] = cookie
+    try:
+        meta_url = "https://www.googleapis.com/drive/v3/files/%s?alt=json&fields=name,size" % fid
+        resp = urllib.request.urlopen(
+            urllib.request.Request(meta_url, headers=hdr), timeout=timeout)
+        meta = json.loads(resp.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            raise NetdiskError("Google Drive 文件不是公开的，请提供 --cookie 或改用直链")
+        raise NetdiskError("Google Drive API HTTP %d" % exc.code)
+    except Exception as exc:
+        raise NetdiskError("Google Drive 解析失败：%s" % exc)
+    name = meta.get("name", "download")
+    size = int(meta["size"]) if meta.get("size") else None
+    dl = "https://drive.usercontent.google.com/download?id=%s&export=download&confirm=t" % fid
+    return [NetdiskFile(name, dl, size, hdr)]
+
+
+# ---------------------------------------------------------------- OneDrive
+def resolve_onedrive(url: str, code: Optional[str], cookie: Optional[str],
+                     timeout: float) -> List[NetdiskFile]:
+    """OneDrive / SharePoint public share link.
+
+    Both 1drv.ms short links and onedrive.live.com full links ultimately carry
+    a `resid` in the redirect chain. Appending `?download=1` to the resolved
+    URL forces a file download instead of the web viewer.
+    """
+    hdr = {"User-Agent": USER_AGENT}
+    if cookie:
+        hdr["Cookie"] = cookie
+    req = urllib.request.Request(url, headers=hdr)
+    resp = urllib.request.urlopen(req, timeout=timeout)
+    final = resp.geturl()
+    resp.close()
+    # short link final URL often already is the download endpoint
+    if "download.aspx" in final.lower() or "download=1" in final.lower():
+        return [NetdiskFile(os.path.basename(urllib.parse.urlparse(final).path) or "download",
+                            final, None, hdr)]
+    sep = "&" if "?" in final else "?"
+    dl = final + sep + "download=1"
+    name = "onedrive-download"
+    m = re.search(r'[?&]resid=([^&]+)', final)
+    if m:
+        name = urllib.parse.unquote(m.group(1))
+    return [NetdiskFile(name, dl, None, hdr)]
+
+
+# ---------------------------------------------------------------- Dropbox
+def resolve_dropbox(url: str, code: Optional[str], cookie: Optional[str],
+                    timeout: float) -> List[NetdiskFile]:
+    """Dropbox share link: swap dl=0 for dl=1 to get a direct download."""
+    if not url.startswith(("http://", "https://")):
+        url = "https://" + url
+    # db.tt short links redirect to www.dropbox.com
+    hdr = {"User-Agent": USER_AGENT}
+    if cookie:
+        hdr["Cookie"] = cookie
+    try:
+        resp = urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout)
+        final = resp.geturl()
+        resp.close()
+    except Exception:
+        final = url
+    # normalise host to dl.dropboxusercontent.com when possible
+    dl = re.sub(r'([?&])dl=0', r'\1dl=1', final)
+    if "dl=1" not in dl:
+        dl += "&dl=1" if "?" in dl else "?dl=1"
+    name = os.path.basename(urllib.parse.urlparse(final).path) or "dropbox-download"
+    return [NetdiskFile(urllib.parse.unquote(name), dl, None, hdr)]
+
+
+# ---------------------------------------------------------------- MEGA
+def resolve_mega(url: str, code: Optional[str], cookie: Optional[str],
+                 timeout: float) -> List[NetdiskFile]:
+    """MEGA uses client-side encryption; the key lives in the URL fragment.
+
+    No anonymous server-side API can decrypt it. Point users to the browser
+    backend or the official MEGA app rather than pretending to resolve it.
+    """
+    raise NetdiskError(
+        "MEGA 链接采用客户端加密（密钥在 URL 的 # 片段里），服务端无法直接解析。"
+        "请用 netdisk_browser.py 浏览器后端在已登录的 MEGA 页面里拿直链，"
+        "或用 MEGA 官方客户端。"
+    )
+
+
+# ---------------------------------------------------------------- pCloud
+def resolve_pcloud(url: str, code: Optional[str], cookie: Optional[str],
+                   timeout: float) -> List[NetdiskFile]:
+    """pCloud public link → getdownloadlink API."""
+    m = re.search(r'(?:link\.pcloud\.com|pcloud\.com/p/)([^/?#]+)', url)
+    if not m:
+        raise NetdiskError("无法从 pCloud 链接提取文件 ID")
+    fid = m.group(1)
+    api = "https://api.pcloud.com/getdownloadlink?code=%s" % urllib.parse.quote(fid)
+    hdr = {"User-Agent": USER_AGENT}
+    if cookie:
+        hdr["Cookie"] = cookie
+    try:
+        resp = urllib.request.urlopen(urllib.request.Request(api, headers=hdr), timeout=timeout)
+        data = json.loads(resp.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as exc:
+        raise NetdiskError("pCloud API HTTP %d" % exc.code)
+    except Exception as exc:
+        raise NetdiskError("pCloud 解析失败：%s" % exc)
+    if data.get("result") != 0:
+        raise NetdiskError("pCloud 解析失败：%s" % data.get("error", "unknown"))
+    return [NetdiskFile(data.get("filename", "pcloud-download"), data.get("host", "") + data.get("path", ""),
+                        data.get("size"), hdr)]
+
+
+def looks_like_spa(html: str) -> bool:
+    """Heuristic: does this page look like a JS-rendered shell?"""
+    low = html.lower()
+    if "<script" not in low:
+        return False
+    # very little visible text but big JS bundles => SPA shell
+    text = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>|<[^>]+>", " ", html)
+    text = re.sub(r"\s+", " ", text).strip()
+    has_bundle = bool(re.search(r'<script[^>]+src\s*=\s*["\'][^"\']+\.js', low))
+    # an empty shell with scripts is SPA; also treat any page with almost no
+    # visible text but a script tag as a JS shell
+    return len(text) < 200 and has_bundle
+
+
 # ---------------------------------------------------------------- Direct
 def resolve_direct(url: str, code: Optional[str], cookie: Optional[str],
                    timeout: float) -> List[NetdiskFile]:
@@ -271,7 +506,10 @@ def resolve_direct(url: str, code: Optional[str], cookie: Optional[str],
             last_err = str(exc)
             continue
     if name is None and last_err:
-        raise NetdiskError("直链访问失败：%s" % last_err)
+        raise NetdiskError(
+            "直链访问失败：%s。如果是需要 JS 渲染的页面，"
+            "试试 netdisk_browser.py 后端。" % last_err
+        )
     return [NetdiskFile(name or "download.bin", url, size, hdr)]
 
 
@@ -279,6 +517,12 @@ RESOLVERS = {
     "baidu": resolve_baidu,
     "quark": resolve_quark,
     "lanzou": resolve_lanzou,
+    "aliyun": resolve_aliyun,
+    "gdrive": resolve_gdrive,
+    "onedrive": resolve_onedrive,
+    "dropbox": resolve_dropbox,
+    "mega": resolve_mega,
+    "pcloud": resolve_pcloud,
     "direct": resolve_direct,
 }
 

@@ -29,7 +29,7 @@ A zero-dependency downloader available as **CLI / browser UI / standalone exe**.
 
 In the "Cloud share link" panel at the top of the Web UI:
 
-1. Paste a share link (Baidu / Quark / Lanzou / any direct link)
+1. Paste a share link (Google Drive / OneDrive / Dropbox / pCloud / MEGA / Baidu / Quark / Lanzou / any direct link)
 2. Enter the access code if required
 3. For drives that require login to list files, provide **your own** cookie
 4. Click "Resolve files" → check the ones you want → "Download selected"
@@ -43,10 +43,21 @@ python netdisk.py <url> --code 1234 --cookie 'BDUSS=...' --json
 
 Resolved files are downloaded with the required UA / Cookie headers intact.
 
+**JS-rendered pages**
+- **International drives first**: Google Drive / OneDrive / Dropbox / pCloud have built-in adapters that turn public share links into direct downloads — zero dependency, fast.
+- **MEGA** uses client-side encryption (key in the URL fragment); server-side resolution is impossible, so it tells you to use the browser backend or official client.
+- Chinese drives (Baidu / Quark / Lanzou) are still supported. Aliyun Drive's consumer API rotates frequently; it now **fails honestly** and points to the browser backend.
+- True SPAs (empty shell + JS-rendered content) use the optional `netdisk_browser.py` backend:
+  ```bash
+  pip install playwright && playwright install chromium   # one-time
+  python netdisk_browser.py 'https://...' --wait 5 --out urls.json
+  ```
+  It renders the page, clicks download buttons, and captures direct links from network requests. **Separate script — the main program and single-file exe stay zero-dependency.**
+
 **Honest limits**:
 - Anonymous-accessible shares work; login-gated drives need you to supply a cookie
 - No code cracking, no rate-limit bypass, no permission escalation — server-side throttling can't be beaten by any downloader
-- Some providers (Aliyun / Google / OneDrive) have no anonymous adapter; grab the real direct link and use normal download
+- OneDrive and a few others have no adapter; grab the real direct link and use normal download
 
 ## Three ways to use it
 

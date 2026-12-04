@@ -29,7 +29,7 @@
 
 在 Web UI 顶部的「网盘分享链接」区：
 
-1. 粘贴分享链接（百度 / 夸克 / 蓝奏云 / 任意直链）
+1. 粘贴分享链接（Google Drive / OneDrive / Dropbox / pCloud / MEGA / 百度 / 夸克 / 蓝奏云 / 任意直链）
 2. 填提取码（如果有）
 3. 需要登录才能列目录的网盘，填你自己的 Cookie
 4. 点「解析文件列表」→ 勾选想下的文件 → 「下载选中」
@@ -43,10 +43,21 @@ python netdisk.py <url> --code 1234 --cookie 'BDUSS=...' --json
 
 解析出的文件会连同必要的 UA / Cookie 请求头一起交给分段下载引擎。
 
+**JS 渲染页面怎么处理？**
+- **国际网盘为主**：Google Drive / OneDrive / Dropbox / pCloud 都有内置适配器，直接解析公开分享链接拿到直链，零依赖又快。
+- **MEGA** 是客户端加密（密钥在 URL `#` 片段里），服务端无法解析，会明确提示用浏览器后端或官方客户端。
+- 国内网盘（百度/夸克/蓝奏云）也保留了适配器；阿里云盘消费者版 API 端点频繁变动，会**诚实报错**并提示用浏览器后端。
+- 真正的 SPA（页面是空壳、内容靠 JS 渲染）用可选后端 `netdisk_browser.py`：
+  ```bash
+  pip install playwright && playwright install chromium   # 只需装一次
+  python netdisk_browser.py 'https://...' --wait 5 --out urls.json
+  ```
+  它会真正渲染页面、模拟点击下载按钮、抓取网络请求里的直链。**独立脚本，不影响主程序零依赖和单文件 exe。**
+
 **能力边界（说实话）**：
 - 支持匿名可访问的分享页；需要登录的网盘必须由你提供 Cookie
 - 不破解提取码、不绕过限速、不突破账号权限——非会员限速是服务端行为，任何下载器都突破不了
-- 部分网盘（阿里/Google/OneDrive 等）目前没有匿名解析适配器，可以拿真实直链后用普通下载
+- OneDrive 等个别平台没有适配器，拿到真实直链后用普通下载即可
 
 ## 三种用法
 
