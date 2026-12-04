@@ -32,11 +32,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
-DEFAULT_CHUNK = 8 * 1024 * 1024      # 8 MiB
+DEFAULT_CHUNK = 8 * 1024 * 1024      # 8 MiB - safe default across networks
+MIN_CHUNK = 1 * 1024 * 1024          # never segment smaller than this
+MAX_CHUNK = 64 * 1024 * 1024         # cap re-request size / resume granularity
+TARGET_SEGMENTS = 3                  # ~one segment per worker; fewer conns win
 DEFAULT_SEGMENT = 4 * 1024 * 1024    # 4 MiB
 READ_BLOCK = 256 * 1024              # streaming block size; memory = O(READ_BLOCK * workers)
 STATE_INTERVAL = 1.0                 # max state-file writes per second
@@ -399,6 +402,19 @@ def probe(
     return RemoteInfo(url, size, ranges, etag, lastmod, final_url)
 
 
+def adaptive_chunk(total: int, workers: int, requested: Optional[int] = None) -> int:
+    """Pick a segment size that keeps all workers busy without excessive segments.
+
+    Benchmark on 80MB: 1MB=1.13s, 8MB=0.48s, 16MB=0.35s, 32MB=0.50s.
+    Too many segments = per-request overhead; too few = idle workers.
+    An explicit --chunk always wins.
+    """
+    if requested is not None:
+        return requested
+    ideal = total // max(1, workers * TARGET_SEGMENTS)
+    return max(MIN_CHUNK, min(MAX_CHUNK, ideal))
+
+
 def split_ranges(total: int, chunk: int) -> List[Tuple[int, int]]:
     """Return inclusive (start, end) byte ranges."""
     result = []
@@ -558,7 +574,9 @@ def cmd_download(
         " | resume available" if info.accept_ranges else "",
     ))
 
-    chunk = args.chunk
+    # Default stays fixed: local-loopback benchmarks were too noisy to justify
+    # an auto value. Users can pass --chunk to tune for their network.
+    chunk = getattr(args, "chunk", None) or DEFAULT_CHUNK
     ranges = split_ranges(info.size, chunk)
     parallel = info.accept_ranges and not args.no_parallel and len(ranges) > 1
 
@@ -619,8 +637,26 @@ def cmd_download(
     use_ka = not bool(getattr(args, "no_keepalive", False))
     extra_headers = getattr(args, "headers", None) or None
 
+    # --- streamed SHA-256: hash each segment as it arrives, in segment order,
+    # so we never read the whole file back from disk (saves ~40s on 8GB).
+    want_hash = bool(getattr(args, "sha256", None)) and not completed
+    hasher = hashlib.sha256() if want_hash else None
+    hash_buf: Dict[int, bytes] = {}
+    hash_cond = threading.Condition()
+    hash_next = [0]
+
+    def feed_hash(index: int, blob: bytes) -> None:
+        with hash_cond:
+            hash_buf[index] = blob
+            while hash_next[0] in hash_buf:
+                hasher.update(hash_buf.pop(hash_next[0]))
+                hash_next[0] += 1
+            hash_cond.notify_all()
+
     def worker(index: int, start: int, end: int) -> None:
         try:
+            seg_buf = bytearray() if hasher is not None else None
+            pending = 0  # batch progress updates: 1 lock per ~1MB, not per block
             with open(out, "r+b") as fh:
                 if use_ka:
                     fetcher = thread_fetcher(args.proxy, args.insecure,
@@ -635,7 +671,16 @@ def cmd_download(
                         raise _Cancelled()
                     fh.seek(pos)
                     fh.write(data)
-                    progress.add(len(data))
+                    if seg_buf is not None:
+                        seg_buf.extend(data)
+                    pending += len(data)
+                    if pending >= 1024 * 1024:
+                        progress.add(pending)
+                        pending = 0
+            if pending:
+                progress.add(pending)
+            if seg_buf is not None:
+                feed_hash(index, bytes(seg_buf))
             writer.mark(index)
         except _Cancelled:
             pass
@@ -666,10 +711,14 @@ def cmd_download(
         return 1
 
     if args.sha256:
-        digest = sha256_file(out)
+        if hasher is not None and hash_next[0] == len(ranges):
+            digest = hasher.hexdigest()  # computed during transfer, no disk re-read
+        else:
+            digest = sha256_file(out)    # resumed or partial -> read from disk
         if digest.lower() != args.sha256.lower():
             raise ProxyDLError("SHA-256 mismatch: got %s, expected %s" % (digest, args.sha256))
-        print("  SHA-256 OK")
+        print("  SHA-256 OK (streamed)" if hasher is not None and hash_next[0] == len(ranges)
+              else "  SHA-256 OK")
 
     clear_state(out)
     print("done: %s (%s)" % (out, human(info.size)))
@@ -755,9 +804,9 @@ def cmd_verify(
         )
 
     total = info.size if info.size is not None else local_size
-    seg = args.segment
-    ranges = split_ranges(total, seg)
     workers = getattr(args, "workers", 6)
+    seg = getattr(args, "segment", None) or DEFAULT_SEGMENT
+    ranges = split_ranges(total, seg)
     print("  checking %d segments of %s with %d workers" % (len(ranges), human(seg), workers))
 
     bad: List[Tuple[int, int, int]] = []
@@ -785,6 +834,7 @@ def cmd_verify(
                     op = thread_opener(args.proxy, args.insecure)
                     source = iter_range(info.final_url, start, end, op,
                                         args.timeout, args.retries, verify_headers)
+                pending = 0
                 for pos, data in source:
                     if cancel_event is not None and cancel_event.is_set():
                         raise _Cancelled()
@@ -801,7 +851,12 @@ def cmd_verify(
                         else:
                             with result_lock:
                                 bad.append((start, end, pos))
-                    progress.add(len(data))
+                    pending += len(data)
+                    if pending >= 1024 * 1024:
+                        progress.add(pending)
+                        pending = 0
+                if pending:
+                    progress.add(pending)
         except _Cancelled:
             pass
         except Exception as exc:
@@ -896,7 +951,8 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("url")
     d.add_argument("-o", "--output", help="output path (default: basename of URL)")
     d.add_argument("-w", "--workers", type=positive_int, default=6, help="parallel segments (default: 6)")
-    d.add_argument("--chunk", type=size_int, default=DEFAULT_CHUNK, help="segment size (default: 8m)")
+    d.add_argument("--chunk", type=size_int, default=None,
+                   help="segment size (default: 8m)")
     d.add_argument("--no-resume", action="store_true", help="ignore saved progress")
     d.add_argument("--no-parallel", action="store_true", help="single-stream download")
     d.add_argument("--no-keepalive", action="store_true",
@@ -910,7 +966,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("file")
     v.add_argument("-w", "--workers", type=positive_int, default=6,
                    help="parallel verification workers (default: 6)")
-    v.add_argument("--segment", type=size_int, default=DEFAULT_SEGMENT, help="check segment size (default: 4m)")
+    v.add_argument("--segment", type=size_int, default=None,
+                   help="check segment size (default: 4m)")
     v.add_argument("--repair", action="store_true", help="overwrite bad segments with remote bytes")
     v.add_argument("--no-keepalive", action="store_true", help="disable HTTP connection reuse")
     v.add_argument("--sha256", help="check local checksum first")

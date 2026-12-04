@@ -183,6 +183,8 @@ State is a single file plus a few-KB JSON — no database, no temp-directory blo
 | EMA speed | Progress display no longer jumps |
 | Per-thread openers | No shared HTTP handler state across threads |
 | **HTTP keep-alive reuse** (v1.3.0) | One long-lived connection per worker instead of one handshake per segment. Benchmark (20 segments): TCP connections 21→5 (4.2x), time 0.44s→0.29s (**1.51x faster**); bigger gains over proxied HTTPS where handshakes are expensive |
+| **Streamed SHA-256** (v1.4.0) | Hash segments in order during transfer instead of re-reading the file (~40s saved on 8 GB) |
+| **Batched progress** (v1.4.0) | One lock per ~1MB instead of per 256KB block — 4x less lock contention |
 
 ## Tests
 

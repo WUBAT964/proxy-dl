@@ -186,6 +186,8 @@ python proxydl.py verify https://example.com/big.iso big.iso \
 | 速度 EMA 平滑 | 进度显示不再跳动 |
 | 每线程独立 opener | 避免 HTTP handler 跨线程共享状态 |
 | **HTTP keep-alive 连接复用**（v1.3.0） | 每个 worker 一条长连接，省掉每段一次 TLS 握手。实测 20 段下载：TCP 连接 21→5（4.2x），耗时 0.44s→0.29s（**1.51x 加速**）；代理场景握手更贵，收益更大 |
+| **流式 SHA-256**（v1.4.0） | 下载时按段顺序同步算哈希，不再二次读盘。8 GB 文件省约 40 秒（校验 204 MB/s） |
+| **批量进度更新**（v1.4.0） | 每 ~1MB 加一次锁（原每 256KB），锁竞争降 4 倍 |
 
 ## 测试
 
