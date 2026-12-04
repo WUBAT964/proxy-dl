@@ -200,7 +200,10 @@
       <div class="row">
         <span class="lb" data-i18n="code">提取码</span><input type="text" id="code" style="max-width:140px" placeholder="abcd">
         <span class="lb" style="width:auto" data-i18n="cookie">Cookie</span><input type="text" id="cookie" data-ph="cookiePh">
+        <button class="sm" id="b-autocookie" data-i18n="autoCookie">自动读取</button>
       </div>
+      <div class="hint" id="cookieStatus" style="display:none"></div>
+      <input type="hidden" id="cookieDomain">
       <div class="cookie-help">
         <button class="link-btn" id="b-cookiehelp" data-i18n="cookieHelp">? 怎么获取 Cookie？</button>
         <div id="cookieHelpBox" style="display:none"></div>
@@ -281,7 +284,7 @@
       simple:"简易版", advanced:"高级版", simpleTitle:"快速下载 / QUICK DOWNLOAD",
       sUrlPh:"粘贴文件直链或网盘分享链接，点下载即可",
       simpleHint:"支持直链 / 网盘分享链接（高级版可填提取码与 Cookie）",
-      cookieHelp:"? 怎么获取 Cookie？",
+      cookieHelp:"? 怎么获取 Cookie？",autoCookie:"自动读取",cookieReading:"读取中…",cookieOk:"已从 %s 自动读取",cookieFail:"自动读取失败",domainDetected:"已识别站点：%s，可点「自动读取」",errNoDomain:"请先填入网盘分享链接，或手动填写域名",errAppBound:"浏览器使用应用绑定加密，程序无法读取。请改用 Firefox（可自动读取），或手动 F12 → Network 复制 Cookie。",errLocked:"Cookie 数据库被占用。请完全关闭 Edge/Chrome 后重试，或改用 Firefox。",
       cookieHelpHtml:"<b>为什么需要 Cookie：</b>很多网盘列出文件需要登录态。公开分享一般不用填；提示“需要登录”时，填你<b>自己账号</b>的 Cookie。<br><br>"
         +"<b>获取步骤：</b><br>1. 用 Chrome / Edge 登录对应网盘网页<br>2. 按 <code>F12</code> 打开开发者工具 → <code>Network</code>（网络）标签<br>3. 刷新页面，点列表里任意一个请求<br>4. 右侧 <code>Headers</code> → 找到 <code>Request Headers</code> 里的 <code>Cookie:</code><br>5. 复制冒号后<b>整行</b>粘贴到上面的 Cookie 框<br><br>"
         +"<b>隐私提醒：</b>Cookie 等同于你的登录凭据，不要发给别人或提交到公开仓库。本工具只在本地请求里带上它。",
@@ -305,7 +308,7 @@
       simple:"Simple", advanced:"Advanced", simpleTitle:"QUICK DOWNLOAD",
       sUrlPh:"Paste a direct link or share link and hit download",
       simpleHint:"Direct links / share links supported (Advanced mode for code & Cookie)",
-      cookieHelp:"? How do I get a Cookie?",
+      cookieHelp:"? How do I get a Cookie?",autoCookie:"Auto-read",cookieReading:"Reading…",cookieOk:"Read from %s",cookieFail:"Auto-read failed",domainDetected:"Detected: %s — click Auto-read",errNoDomain:"Enter a share link first, or fill the domain manually",errAppBound:"Browser uses app-bound encryption. Use Firefox (auto-readable) or manually copy Cookie via F12 → Network.",errLocked:"Cookie DB is locked. Close Edge/Chrome completely and retry, or use Firefox.",
       cookieHelpHtml:"<b>Why:</b> Many drives require a login session to list files. Public shares usually need none; fill this only when told “login required”.<br><br>"
         +"<b>Steps:</b><br>1. Sign in to the drive in Chrome / Edge<br>2. Press <code>F12</code> → <code>Network</code> tab<br>3. Refresh, click any request in the list<br>4. Right panel <code>Headers</code> → <code>Request Headers</code> → <code>Cookie:</code><br>5. Copy the <b>entire line</b> after the colon into the Cookie field<br><br>"
         +"<b>Privacy:</b> A Cookie is your login credential. Never share it or commit it. This tool only attaches it to local requests.",
@@ -348,6 +351,47 @@
   $('modeSimple').onclick=()=>setMode('simple');
   $('modeAdvanced').onclick=()=>setMode('advanced');
   try{setMode(localStorage.getItem('proxydl-mode')||'simple')}catch(e){setMode('simple')}
+
+  // --- auto cookie reader ---
+  function guessDomain(url){
+    const u=(url||'').toLowerCase();
+    const map=[
+      [/pan\.baidu\.com/,'pan.baidu.com'],[/pan\.quark\.cn/,'pan.quark.cn'],
+      [/aliyundrive\.com|alipan\.com/,'aliyundrive.com'],
+      [/drive\.google\.com|docs\.google\.com/,'drive.google.com'],
+      [/1drv\.ms|onedrive\.live\.com|sharepoint\.com/,'onedrive.live.com'],
+      [/dropbox\.com/,'dropbox.com'],[/mega\.nz/,'mega.nz'],
+      [/pcloud\.com/,'pcloud.com'],[/lanzou/,'lanzou.com']
+    ];
+    for(const [re,d] of map) if(re.test(u)) return d;
+    return '';
+  }
+  function cookieMsg(text,isErr){
+    const el=$('cookieStatus');el.textContent=text;el.className='hint'+(isErr?' err':'');el.style.display='';
+  }
+  $('shareUrl').addEventListener('change',()=>{
+    const d=guessDomain($('shareUrl').value);
+    $('cookieDomain').value=d;
+    if(d)cookieMsg(t('domainDetected').replace('%s',d),false);
+  });
+  $('b-autocookie').onclick=()=>{
+    let d=$('cookieDomain').value||guessDomain($('shareUrl').value);
+    if(!d){cookieMsg(t('errNoDomain'),true);return}
+    cookieMsg(t('cookieReading'),false);
+    fetch('/api/cookie/auto',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({domain:d})})
+      .then(r=>r.json()).then(res=>{
+        if(res.error){
+          const e=res.error;
+          if(e.startsWith('APP_BOUND:'))cookieMsg(t('errAppBound'),true);
+          else if(e.startsWith('LOCKED:'))cookieMsg(t('errLocked'),true);
+          else cookieMsg(t('cookieFail')+': '+e,true);
+          return;
+        }
+        $('cookie').value=res.cookie;
+        cookieMsg(t('cookieOk').replace('%s',res.browser),false);
+      }).catch(e=>cookieMsg(t('cookieFail')+': '+e,true));
+  };
 
   // --- cookie help toggle ---
   $('b-cookiehelp').onclick=()=>{

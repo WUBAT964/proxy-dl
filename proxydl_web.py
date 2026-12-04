@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlparse
 
 import proxydl
 import netdisk
+import cookie_helper
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,7 +96,8 @@ def run_job(jid: str, data: dict) -> None:
                 **common,
                 output=data.get("output") or "",
                 workers=int(data.get("workers") or 6),
-                chunk=proxydl.size_int(str(data.get("chunk") or "8m")),
+                chunk=(proxydl.size_int(str(data["chunk"]))
+                       if data.get("chunk") else None),
                 no_resume=not bool(data.get("resume", True)),
                 no_parallel=False,
                 sha256=data.get("sha256") or None,
@@ -108,7 +110,8 @@ def run_job(jid: str, data: dict) -> None:
                 **common,
                 file=data.get("output") or "",
                 workers=int(data.get("workers") or 6),
-                segment=proxydl.size_int(str(data.get("segment") or "4m")),
+                segment=(proxydl.size_int(str(data["segment"]))
+                         if data.get("segment") else None),
                 repair=bool(data.get("repair")),
                 sha256=data.get("sha256") or None,
                 headers=data.get("headers") or None,
@@ -201,6 +204,20 @@ class Handler(BaseHTTPRequestHandler):
             jid = new_job()
             threading.Thread(target=run_job, args=(jid, data), daemon=True).start()
             self._json({"job": jid})
+            return
+        if path == "/api/cookie/auto":
+            domain = (data.get("domain") or "").strip()
+            drive = data.get("drive") or ""
+            if not domain and not drive:
+                self._json({"error": "specify domain or drive"}, 400)
+                return
+            try:
+                if drive and not domain:
+                    domain = cookie_helper.DRIVE_DOMAINS.get(drive, "")
+                browser, header = cookie_helper.read_cookies(domain)
+                self._json({"ok": True, "browser": browser, "cookie": header, "domain": domain})
+            except cookie_helper.CookieError as exc:
+                self._json({"error": str(exc)}, 400)
             return
         if path == "/api/cancel":
             job = get_job(data.get("job", ""))

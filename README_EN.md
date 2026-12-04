@@ -31,7 +31,21 @@ In the "Cloud share link" panel at the top of the Web UI:
 
 **Two UI modes**: the default **Simple** mode only needs a link + one click (share links auto-detected); **Advanced** mode exposes access code, cookie, workers/chunk/verify options. The choice is remembered.
 
-**How to get a Cookie** (the "? How do I get a Cookie?" link in Advanced mode):
+**Auto-read Cookie** (the "Auto-read" button next to the Cookie field): pulls the site's cookie from your local browser's logged-in session automatically.
+
+Browser support:
+
+| Browser | Status |
+|---------|--------|
+| Firefox | ✅ Plaintext store, auto-readable (easiest) |
+| Older Chrome / Edge | ✅ v10/v11 encryption, decrypted via DPAPI |
+| Chrome / Edge 127+ | ❌ App-bound encryption (v20/v21) deliberately blocks external readers — you'll get a clear message; use Firefox or copy manually |
+| Browser running (DB locked) | ⚠️ Told to close the browser fully and retry |
+| Brave / Chromium | ✅ Same as Chrome (Linux/macOS paths covered) |
+
+CLI: `python cookie_helper.py --list-browsers` shows detected browsers; `python cookie_helper.py --drive baidu --json` reads a site. Requires `pycryptodome` for encrypted cookies on Windows.
+
+**Manual Cookie** (the "? How do I get a Cookie?" link in Advanced mode):
 1. Sign in to the drive in Chrome / Edge
 2. Press `F12` → `Network` tab
 3. Refresh, click any request in the list

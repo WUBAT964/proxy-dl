@@ -31,7 +31,21 @@
 
 **页面分两版**：默认「简易版」只需贴链接 + 点下载（自动识别网盘分享链接）；「高级版」提供提取码、Cookie、并发/分段/校验等全部选项。切换会记住选择。
 
-**Cookie 怎么获取**（高级版网盘面板有「? 怎么获取 Cookie？」帮助）：
+**Cookie 自动读取**（点 Cookie 框旁的「自动读取」）：自动从本机浏览器已登录会话里取该站点 Cookie 填入。
+
+浏览器适配：
+
+| 浏览器 | 支持情况 |
+|--------|----------|
+| Firefox | ✅ 明文存储，可直接自动读取（最省事） |
+| Chrome / Edge 旧版 | ✅ v10/v11 加密，用 DPAPI 解密读取 |
+| Chrome / Edge 新版（127+） | ❌ 应用绑定加密（v20/v21），刻意防外部读取——会明确提示，请用 Firefox 或手动复制 |
+| 浏览器正在运行且锁定数据库 | ⚠️ 提示完全关闭浏览器后重试 |
+| Brave / Chromium | ✅ 同 Chrome 逻辑（Linux/macOS 路径已适配） |
+
+命令行：`python cookie_helper.py --list-browsers` 看本机识别到哪些浏览器；`python cookie_helper.py --drive baidu --json` 读取指定站点。读取需要 `pycryptodome`（`pip install pycryptodome`），仅 Windows 加密 Cookie 需要。
+
+**手动获取 Cookie**（高级版网盘面板有「? 怎么获取 Cookie？」帮助）：
 1. 用 Chrome / Edge 登录对应网盘网页
 2. 按 `F12` → `Network`（网络）标签
 3. 刷新页面，点列表里任意一个请求
