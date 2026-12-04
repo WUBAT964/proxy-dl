@@ -3,6 +3,7 @@
 """Tests for proxy-dl. Run: python -m unittest -v test_proxydl"""
 import hashlib
 import http.server
+import io
 import os
 import shutil
 import tempfile
@@ -10,6 +11,44 @@ import threading
 import unittest
 
 import proxydl
+
+
+class FlakyHandler(http.server.BaseHTTPRequestHandler):
+    """Sends a partial response on first byte-range request, then full data."""
+    PAYLOAD = b""
+    first_request = True
+    lock = threading.Lock()
+
+    def log_message(self, *args):
+        pass
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(self.PAYLOAD)))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("ETag", '"flaky"')
+        self.end_headers()
+
+    def do_GET(self):
+        rng = self.headers.get("Range", "")
+        spec = rng.split("=", 1)[1] if "=" in rng else "0-"
+        a, _, b = spec.partition("-")
+        start = int(a) if a else 0
+        end = int(b) if b else len(self.PAYLOAD) - 1
+        end = min(end, len(self.PAYLOAD) - 1)
+        with FlakyHandler.lock:
+            first = FlakyHandler.first_request
+            if first:
+                FlakyHandler.first_request = False
+        data = self.PAYLOAD[start:end + 1]
+        if first and len(data) > 20:
+            data = data[:20]  # simulate a truncated response
+        self.send_response(206)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Range", "bytes %d-%d/%d" % (start, start + len(data) - 1, len(self.PAYLOAD)))
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
 
 class RangeHandler(http.server.BaseHTTPRequestHandler):
@@ -171,6 +210,47 @@ class ProxyDLTests(unittest.TestCase):
     def test_split_ranges(self):
         self.assertEqual(proxydl.split_ranges(10, 4), [(0, 3), (4, 7), (8, 9)])
         self.assertEqual(proxydl.split_ranges(0, 4), [])
+
+    def test_verify_parallel_explicit(self):
+        """Explicit workers argument (v1.1.0 parallel verify)."""
+        with open(self.out, "wb") as fh:
+            fh.write(RangeHandler.PAYLOAD)
+        import argparse
+        args = argparse.Namespace(
+            url=self.url, file=self.out, proxy=None, insecure=False,
+            timeout=10.0, retries=2, segment=30000, workers=8,
+            repair=False, sha256=None,
+        )
+        self.assertEqual(proxydl.cmd_verify(args), 0)
+
+    def test_stream_block_transfer(self):
+        """Streaming iter_range yields bounded blocks with correct offsets."""
+        op = proxydl.build_opener(None)
+        blocks = list(proxydl.iter_range(self.url, 0, 99999, op, 10, 2))
+        self.assertTrue(blocks)
+        self.assertLessEqual(max(len(d) for _, d in blocks), proxydl.READ_BLOCK)
+        self.assertEqual(blocks[0][0], 0)
+        rebuilt = b"".join(d for _, d in blocks)
+        self.assertEqual(rebuilt, RangeHandler.PAYLOAD[:100000])
+
+    def test_stream_resumes_after_truncated_response(self):
+        """Mid-stream EOF must resume from the exact byte, not restart."""
+        FlakyHandler.PAYLOAD = RangeHandler.PAYLOAD
+        FlakyHandler.first_request = True
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), FlakyHandler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            url = "http://127.0.0.1:%d/flaky.bin" % srv.server_address[1]
+            op = proxydl.build_opener(None)
+            blocks = list(proxydl.iter_range(url, 0, 99999, op, 10, 3))
+            rebuilt = b"".join(d for _, d in blocks)
+            self.assertEqual(rebuilt, RangeHandler.PAYLOAD[:100000])
+            # first chunk exactly 20 bytes proves the short response was detected
+            self.assertEqual(len(blocks[0][1]), 20)
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

@@ -5,6 +5,13 @@
 Pure standard library. Python 3.8+.
 Features: explicit proxy, segmented parallel download, resume, HTTP Range
 verification and repair, SHA-256 checking, retry with backoff.
+
+v1.1.0 performance update:
+  * streaming block transfer (constant memory, no whole-segment buffering)
+  * mid-stream resume from the exact byte offset after a dropped connection
+  * parallel verify/repair with per-thread file handles
+  * throttled state writes (1s instead of once per segment)
+  * EMA-smoothed speed display, per-thread HTTP openers
 """
 
 from __future__ import annotations
@@ -22,19 +29,28 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
 DEFAULT_CHUNK = 8 * 1024 * 1024      # 8 MiB
 DEFAULT_SEGMENT = 4 * 1024 * 1024    # 4 MiB
-MIN_RANGE_SIZE = 1024 * 1024         # don't segment files smaller than 1 MiB
+READ_BLOCK = 256 * 1024              # streaming block size; memory = O(READ_BLOCK * workers)
+STATE_INTERVAL = 1.0                 # max state-file writes per second
 
 
 class ProxyDLError(Exception):
     """User-facing error, printed without a traceback."""
+
+
+class _StreamEOF(Exception):
+    """Internal: response ended before the requested range was complete."""
+
+
+class _Cancelled(Exception):
+    """Internal: user requested cancellation from the GUI."""
 
 
 @dataclass
@@ -54,24 +70,50 @@ class Progress:
     start: float = field(default_factory=time.time)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
     _last_render: float = 0.0
+    _speed: float = 0.0
+    _last_t: float = field(default_factory=time.time, repr=False)
+    _last_done: int = 0
+    listener: object = field(default=None, repr=False)  # optional on_update(done,total,speed)
 
     def add(self, n: int) -> None:
         with self._lock:
             self.done += n
 
-    def snapshot(self) -> Tuple[int, float]:
+    def reset(self, done: int) -> None:
+        """Reset clock/counters after initialising resumed bytes."""
         with self._lock:
-            return self.done, time.time() - self.start
+            self.done = done
+            self._last_done = done
+            self._last_t = time.time()
+            self.start = self._last_t
+            self._speed = 0.0
 
     def render(self, force: bool = False) -> None:
         now = time.time()
-        if not force and now - self._last_render < 0.15:
-            return
-        self._last_render = now
-        done, elapsed = self.snapshot()
+        with self._lock:
+            if not force and now - self._last_render < 0.15:
+                return
+            self._last_render = now
+            done = self.done
+            dt = now - self._last_t
+            if dt >= 0.1:
+                instant = (done - self._last_done) / dt
+                alpha = min(1.0, dt / (dt + 2.0))  # ~2s EMA time constant
+                self._speed = (
+                    self._speed + alpha * (instant - self._speed)
+                    if self._speed else instant
+                )
+                self._last_done = done
+                self._last_t = now
+            speed = self._speed
+            elapsed = now - self.start
+        if self.listener is not None:
+            try:
+                self.listener(done, self.total, speed)
+            except Exception:
+                pass  # a broken UI listener must never kill the download
         pct = (done / self.total * 100) if self.total else 0.0
-        speed = done / elapsed if elapsed > 0 else 0.0
-        filled = int(pct * 0.4)
+        filled = max(0, min(40, int(pct * 0.4)))
         bar = "[" + "#" * filled + "-" * (40 - filled) + "]"
         eta = ""
         if speed > 0 and self.total > done:
@@ -79,14 +121,7 @@ class Progress:
             eta = " eta %02d:%02d" % (secs // 60, secs % 60)
         sys.stderr.write(
             "\r  %5.1f%% %s %s/%s  %s/s%s   "
-            % (
-                pct,
-                bar,
-                human(done),
-                human(self.total),
-                human(speed),
-                eta,
-            )
+            % (pct, bar, human(done), human(self.total), human(speed), eta)
         )
         sys.stderr.flush()
 
@@ -119,6 +154,18 @@ def build_opener(proxy: Optional[str], insecure: bool = False) -> urllib.request
         handlers.append(urllib.request.HTTPSHandler(context=ctx))
     handlers.append(urllib.request.HTTPHandler())
     return urllib.request.build_opener(*handlers)
+
+
+_TLS = threading.local()
+
+
+def thread_opener(proxy: Optional[str], insecure: bool) -> urllib.request.OpenerDirector:
+    """One opener per thread: avoids sharing handler state across workers."""
+    op = getattr(_TLS, "opener", None)
+    if op is None:
+        op = build_opener(proxy, insecure)
+        _TLS.opener = op
+    return op
 
 
 def http_open(
@@ -251,6 +298,88 @@ def clear_state(path: str) -> None:
         pass
 
 
+class StateWriter:
+    """Throttled, thread-safe progress journal. At most 1 write/sec."""
+
+    def __init__(self, path: str, meta: dict, interval: float = STATE_INTERVAL):
+        self.path = path
+        self.meta = dict(meta)
+        self.interval = interval
+        self.done: set = set(meta.get("done", []))
+        self._lock = threading.Lock()
+        self._last = 0.0
+
+    def mark(self, index: int) -> None:
+        with self._lock:
+            self.done.add(index)
+            now = time.time()
+            if now - self._last >= self.interval:
+                self._flush()
+
+    def _flush(self) -> None:
+        payload = dict(self.meta)
+        payload["done"] = sorted(self.done)
+        try:
+            save_state(self.path, payload)
+            self._last = time.time()
+        except OSError as exc:
+            sys.stderr.write("\n  warning: could not save progress state: %s\n" % exc)
+
+    def flush(self) -> None:
+        with self._lock:
+            self._flush()
+
+
+def iter_range(
+    url: str,
+    start: int,
+    end: int,
+    opener: urllib.request.OpenerDirector,
+    timeout: float,
+    retries: int,
+) -> Iterator[Tuple[int, bytes]]:
+    """Yield (absolute_offset, block) for [start, end] in bounded memory.
+
+    If the connection dies mid-range, reconnect from the exact byte reached
+    instead of re-downloading the whole segment.
+    """
+    pos = start
+    attempt = 0
+    while pos <= end:
+        try:
+            resp = opener.open(
+                request(url, {"Range": "bytes=%d-%d" % (pos, end)}),
+                timeout=timeout,
+            )
+            with resp:
+                if resp.status != 206:
+                    raise ProxyDLError(
+                        "server did not honour Range (HTTP %d)" % resp.status
+                    )
+                while pos <= end:
+                    data = resp.read(min(READ_BLOCK, end - pos + 1))
+                    if not data:
+                        raise _StreamEOF("connection closed at byte %d" % pos)
+                    yield pos, data
+                    pos += len(data)
+            return
+        except (ProxyDLError, urllib.error.HTTPError):
+            raise
+        except Exception as exc:
+            attempt += 1
+            if attempt > retries:
+                raise ProxyDLError(
+                    "stream failed after %d retries at byte %d: %s" % (retries, pos, exc)
+                )
+            delay = min(2 ** (attempt - 1), 8)
+            sys.stderr.write(
+                "\n  stream retry %d/%d at %s after %ds (%s)\n"
+                % (attempt, retries, human(pos), delay, exc)
+            )
+            sys.stderr.flush()
+            time.sleep(delay)
+
+
 def _fetch_range(
     url: str,
     start: int,
@@ -259,20 +388,24 @@ def _fetch_range(
     timeout: float,
     retries: int,
 ) -> bytes:
-    resp = http_open(
-        opener,
-        request(url, {"Range": "bytes=%d-%d" % (start, end)}),
-        timeout,
-        retries,
-        "bytes %d-%d" % (start, end),
-    )
-    with resp:
-        if resp.status != 206:
-            raise ProxyDLError("server did not honour Range (HTTP %d)" % resp.status)
-        return resp.read()
+    """Collect a small range into bytes (kept for callers that need it)."""
+    buf = bytearray()
+    for _pos, data in iter_range(url, start, end, opener, timeout, retries):
+        buf.extend(data)
+    return bytes(buf)
 
 
-def cmd_download(args: argparse.Namespace) -> int:
+def _reporter(progress: Progress, stop: threading.Event) -> None:
+    while not stop.is_set():
+        progress.render()
+        stop.wait(0.2)
+
+
+def cmd_download(
+    args: argparse.Namespace,
+    on_update=None,
+    cancel_event: Optional[threading.Event] = None,
+) -> int:
     url = args.url
     out = args.output or os.path.basename(urllib.parse.urlparse(url).path) or "download.bin"
     opener = build_opener(args.proxy, args.insecure)
@@ -310,76 +443,79 @@ def cmd_download(args: argparse.Namespace) -> int:
         print("  mode: single stream")
         return _download_stream(url, out, info, opener, args, completed)
 
-    print("  mode: %d segments x %s" % (len(ranges), human(chunk)))
+    print("  mode: %d segments x %s | block %s" % (
+        len(ranges), human(chunk), human(READ_BLOCK)
+    ))
     if completed:
         print("  resuming: %d/%d segments already done" % (len(completed), len(ranges)))
 
-    mode = "r+b" if os.path.exists(out) else "wb"
-    with open(out, mode) as fh:
+    # Pre-allocate once; workers then use independent file handles (no seek lock).
+    with open(out, "wb" if not os.path.exists(out) else "r+b") as fh:
         fh.truncate(info.size)
-        progress = Progress(info.size)
-        # Count resumed bytes.
-        for i in completed:
-            if i < len(ranges):
-                s, e = ranges[i]
-                progress.add(e - s + 1)
-        progress.render(force=True)
 
-        lock = threading.Lock()
-        state_lock = threading.Lock()
-        failures: List[str] = []
+    resumed = sum(
+        ranges[i][1] - ranges[i][0] + 1
+        for i in completed if i < len(ranges)
+    )
+    progress = Progress(info.size, listener=on_update)
+    progress.reset(resumed)
+    progress.render(force=True)
 
-        def worker(index: int, start: int, end: int) -> None:
-            try:
-                data = _fetch_range(info.final_url, start, end, opener, args.timeout, args.retries)
-                expected = end - start + 1
-                if len(data) != expected:
-                    raise ProxyDLError("segment %d: got %d bytes, expected %d" % (index, len(data), expected))
-                with lock:
-                    fh.seek(start)
+    writer = StateWriter(out, {
+        "version": 1,
+        "url": url,
+        "size": info.size,
+        "etag": info.etag,
+        "chunk": chunk,
+        "done": sorted(completed),
+    })
+
+    failures: List[str] = []
+    fail_lock = threading.Lock()
+    stop = threading.Event()
+    reporter_thread = threading.Thread(target=_reporter, args=(progress, stop), daemon=True)
+    reporter_thread.start()
+
+    def worker(index: int, start: int, end: int) -> None:
+        try:
+            op = thread_opener(args.proxy, args.insecure)
+            with open(out, "r+b") as fh:
+                for pos, data in iter_range(
+                    info.final_url, start, end, op, args.timeout, args.retries
+                ):
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise _Cancelled()
+                    fh.seek(pos)
                     fh.write(data)
-                progress.add(len(data))
-                with state_lock:
-                    completed.add(index)
-                    save_state(out, {
-                        "version": 1,
-                        "url": url,
-                        "size": info.size,
-                        "etag": info.etag,
-                        "chunk": chunk,
-                        "done": sorted(completed),
-                    })
-            except Exception as exc:
+                    progress.add(len(data))
+            writer.mark(index)
+        except _Cancelled:
+            pass
+        except Exception as exc:
+            with fail_lock:
                 failures.append("segment %d: %s" % (index, exc))
 
+    try:
         todo = [(i, s, e) for i, (s, e) in enumerate(ranges) if i not in completed]
-        stop = threading.Event()
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(worker, i, s, e) for i, s, e in todo]
+            for fut in as_completed(futures):
+                fut.result()
+    finally:
+        stop.set()
+        reporter_thread.join(timeout=1)
+        progress.finish()
+        writer.flush()
 
-        def reporter():
-            while not stop.is_set():
-                progress.render()
-                stop.wait(0.2)
-
-        reporter_thread = threading.Thread(target=reporter, daemon=True)
-        reporter_thread.start()
-        try:
-            with ThreadPoolExecutor(max_workers=args.workers) as pool:
-                futures = [pool.submit(worker, i, s, e) for i, s, e in todo]
-                for fut in as_completed(futures):
-                    fut.result()
-        finally:
-            stop.set()
-            reporter_thread.join(timeout=1)
-            progress.finish()
-
-        if failures:
-            print("\n  %d segment(s) failed; state saved. Re-run to resume:" % len(failures))
-            for msg in failures[:8]:
-                print("    - " + msg)
-            return 1
-
-        fh.flush()
-        os.fsync(fh.fileno())
+    if cancel_event is not None and cancel_event.is_set():
+        writer.flush()
+        print("\ncancelled - progress saved, re-run to resume")
+        return 130
+    if failures:
+        print("\n  %d segment(s) failed; state saved. Re-run to resume:" % len(failures))
+        for msg in failures[:8]:
+            print("    - " + msg)
+        return 1
 
     if args.sha256:
         digest = sha256_file(out)
@@ -410,10 +546,10 @@ def _download_stream(
             raise ProxyDLError("server cannot resume; use --no-resume")
         total = existing + int(resp.headers.get("Content-Length", 0))
         progress = Progress(total)
-        progress.add(existing)
+        progress.reset(existing)
         progress.render(force=True)
         while True:
-            block = resp.read(64 * 1024)
+            block = resp.read(READ_BLOCK)
             if not block:
                 break
             fh.write(block)
@@ -438,7 +574,11 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def cmd_verify(args: argparse.Namespace) -> int:
+def cmd_verify(
+    args: argparse.Namespace,
+    on_update=None,
+    cancel_event: Optional[threading.Event] = None,
+) -> int:
     """Compare a local file against the remote byte-by-byte via Range requests."""
     opener = build_opener(args.proxy, args.insecure)
     print("probing %s" % args.url)
@@ -468,49 +608,76 @@ def cmd_verify(args: argparse.Namespace) -> int:
     total = info.size if info.size is not None else local_size
     seg = args.segment
     ranges = split_ranges(total, seg)
-    print("  checking %d segments of %s" % (len(ranges), human(seg)))
+    workers = getattr(args, "workers", 6)
+    print("  checking %d segments of %s with %d workers" % (len(ranges), human(seg), workers))
 
     bad: List[Tuple[int, int, int]] = []
-    repaired_count = 0
+    repaired: List[str] = []
     errors: List[str] = []
-    progress = Progress(total)
+    result_lock = threading.Lock()
+    progress = Progress(total, listener=on_update)
+    stop = threading.Event()
+    reporter_thread = threading.Thread(target=_reporter, args=(progress, stop), daemon=True)
+    reporter_thread.start()
+    mode = "r+b" if args.repair else "rb"
 
-    for i, (start, end) in enumerate(ranges):
+    def check(index: int, start: int, end: int) -> None:
+        op = thread_opener(args.proxy, args.insecure)
         try:
-            remote = _fetch_range(info.final_url, start, end, opener, args.timeout, args.retries)
+            with open(args.file, mode) as fh:
+                for pos, data in iter_range(
+                    info.final_url, start, end, op, args.timeout, args.retries
+                ):
+                    if cancel_event is not None and cancel_event.is_set():
+                        raise _Cancelled()
+                    fh.seek(pos)
+                    local = fh.read(len(data))
+                    if local != data:
+                        if args.repair:
+                            fh.seek(pos)
+                            fh.write(data)
+                            with result_lock:
+                                repaired.append(
+                                    "segment %d (%s @ %s)" % (index, human(len(data)), human(pos))
+                                )
+                        else:
+                            with result_lock:
+                                bad.append((start, end, pos))
+                    progress.add(len(data))
+        except _Cancelled:
+            pass
         except Exception as exc:
-            errors.append("segment %d: %s" % (i, exc))
-            progress.add(end - start + 1)
-            continue
-        with open(args.file, "r+b") as fh:
-            fh.seek(start)
-            local = fh.read(len(remote))
-        if local != remote:
-            if args.repair:
-                with open(args.file, "r+b") as fh:
-                    fh.seek(start)
-                    fh.write(remote)
-                    fh.flush()
-                repaired_count += 1
-                print("  repaired segment %d (%s @ %d)" % (i, human(len(remote)), start))
-            else:
-                bad.append((start, end, len(remote)))
-        progress.add(end - start + 1)
-        progress.render()
-    progress.finish()
+            with result_lock:
+                errors.append("segment %d: %s" % (index, exc))
+            progress.add(max(0, end - start + 1))
 
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(check, i, s, e) for i, (s, e) in enumerate(ranges)]
+            for fut in as_completed(futures):
+                fut.result()
+    finally:
+        stop.set()
+        reporter_thread.join(timeout=1)
+        progress.finish()
+
+    if cancel_event is not None and cancel_event.is_set():
+        print("\ncancelled")
+        return 130
     if errors:
         print("\n  %d segment(s) could not be checked:" % len(errors))
         for msg in errors[:8]:
             print("    - " + msg)
-    if repaired_count:
-        print("\nREPAIRED: %d segment(s) overwritten with remote bytes" % repaired_count)
+    if repaired:
+        print("\nREPAIRED: %d segment(s) overwritten with remote bytes" % len(repaired))
+        for msg in sorted(repaired)[:20]:
+            print("    - " + msg)
     if bad:
-        print("FAILED: %d/%d segments differ (use --repair to fix)" % (len(bad), len(ranges)))
+        print("FAILED: %d/%d blocks differ (use --repair to fix)" % (len(bad), len(ranges)))
         return 1
     if errors:
         return 2
-    if repaired_count:
+    if repaired:
         return 0
     print("OK: all %d segments match" % len(ranges))
     return 0
@@ -554,7 +721,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Reliable downloads through unreliable networks.",
         epilog="Examples:\n"
                "  proxydl download https://example.com/big.iso -o big.iso --proxy http://127.0.0.1:8080\n"
-               "  proxydl verify https://example.com/big.iso big.iso --repair\n"
+               "  proxydl verify https://example.com/big.iso big.iso --repair -w 12\n"
                "  proxydl info https://example.com/big.iso",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -581,6 +748,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="verify (and optionally repair) a file against the remote")
     v.add_argument("url")
     v.add_argument("file")
+    v.add_argument("-w", "--workers", type=positive_int, default=6,
+                   help="parallel verification workers (default: 6)")
     v.add_argument("--segment", type=size_int, default=DEFAULT_SEGMENT, help="check segment size (default: 4m)")
     v.add_argument("--repair", action="store_true", help="overwrite bad segments with remote bytes")
     v.add_argument("--sha256", help="check local checksum first")

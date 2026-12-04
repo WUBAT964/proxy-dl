@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+*.spec
 .proxydl.json
 *.part
 .DS_Store

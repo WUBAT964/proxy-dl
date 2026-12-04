@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""proxy-dl Web UI - zero-dependency browser front-end.
+
+Works on any machine with Python 3.8+ (no tkinter required).
+Run:  python proxydl_web.py [--port 8765] [--no-browser]
+Then open http://127.0.0.1:8765
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Dict, Optional
+from urllib.parse import parse_qs, urlparse
+
+import proxydl
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+JOBS: Dict[str, dict] = {}
+JOB_LOCK = threading.Lock()
+JOB_SEQ = [0]
+
+
+def new_job() -> str:
+    with JOB_LOCK:
+        JOB_SEQ[0] += 1
+        jid = "job%d" % JOB_SEQ[0]
+        JOBS[jid] = {
+            "status": "running", "done": 0, "total": 0, "speed": 0.0,
+            "logs": [], "rc": None, "cancel": threading.Event(), "mode": "",
+        }
+        return jid
+
+
+def get_job(jid: str) -> Optional[dict]:
+    with JOB_LOCK:
+        return JOBS.get(jid)
+
+
+def append_log(jid: str, text: str) -> None:
+    job = get_job(jid)
+    if job is None:
+        return
+    with JOB_LOCK:
+        job["logs"].append(text.rstrip("\n"))
+        if len(job["logs"]) > 500:
+            del job["logs"][:-400]
+
+
+class JobIO:
+    """Redirect stdout/stderr into a job's log buffer."""
+
+    def __init__(self, jid: str):
+        self.jid = jid
+
+    def write(self, s: str) -> None:
+        if s and s.strip():
+            append_log(self.jid, s)
+
+    def flush(self) -> None:
+        pass
+
+
+def run_job(jid: str, data: dict) -> None:
+    job = get_job(jid)
+    if job is None:
+        return
+    mode = data.get("mode", "download")
+    try:
+        common = dict(
+            url=data.get("url", "").strip(),
+            proxy=data.get("proxy") or None,
+            insecure=bool(data.get("insecure")),
+            timeout=float(data.get("timeout") or 60),
+            retries=int(data.get("retries") or 5),
+        )
+
+        def on_update(done, total, speed):
+            with JOB_LOCK:
+                job["done"] = done
+                job["total"] = total
+                job["speed"] = speed
+
+        if mode == "download":
+            args = argparse.Namespace(
+                **common,
+                output=data.get("output") or "",
+                workers=int(data.get("workers") or 6),
+                chunk=proxydl.size_int(str(data.get("chunk") or "8m")),
+                no_resume=not bool(data.get("resume", True)),
+                no_parallel=False,
+                sha256=data.get("sha256") or None,
+            )
+            func = proxydl.cmd_download
+        elif mode == "verify":
+            args = argparse.Namespace(
+                **common,
+                file=data.get("output") or "",
+                workers=int(data.get("workers") or 6),
+                segment=proxydl.size_int(str(data.get("segment") or "4m")),
+                repair=bool(data.get("repair")),
+                sha256=data.get("sha256") or None,
+            )
+            func = proxydl.cmd_verify
+        else:
+            args = argparse.Namespace(**common)
+            func = proxydl.cmd_info
+
+        old_out, old_err = sys.stdout, sys.stderr
+        io = JobIO(jid)
+        sys.stdout = sys.stderr = io  # type: ignore[assignment]
+        try:
+            rc = func(args, on_update=on_update, cancel_event=job["cancel"]) \
+                if mode != "info" else func(args)
+        finally:
+            sys.stdout, sys.stderr = old_out, old_err
+        with JOB_LOCK:
+            job["rc"] = rc
+            job["status"] = "cancelled" if rc == 130 else ("done" if rc == 0 else "failed")
+            job["total"] = max(job["total"], 1)
+            if rc == 0:
+                job["done"] = job["total"]
+    except Exception as exc:
+        append_log(jid, "error: %s" % exc)
+        with JOB_LOCK:
+            job["rc"] = 1
+            job["status"] = "failed"
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code: int, body: bytes, ctype: str) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, obj, code: int = 200) -> None:
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self._send(code, body, "application/json; charset=utf-8")
+
+    def do_GET(self) -> None:
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html"):
+            try:
+                with open(os.path.join(HERE, "webui.html"), "rb") as fh:
+                    self._send(200, fh.read(), "text/html; charset=utf-8")
+            except OSError as exc:
+                self._json({"error": "webui.html missing: %s" % exc}, 500)
+            return
+        if path == "/api/status":
+            q = parse_qs(urlparse(self.path).query)
+            jid = q.get("job", [""])[0]
+            job = get_job(jid)
+            if job is None:
+                self._json({"error": "unknown job"}, 404)
+                return
+            with JOB_LOCK:
+                self._json({
+                    "status": job["status"], "done": job["done"],
+                    "total": job["total"], "speed": job["speed"],
+                    "rc": job["rc"], "logs": job["logs"][-200:],
+                })
+            return
+        if path == "/api/health":
+            self._json({"ok": True, "version": proxydl.__version__})
+            return
+        self._json({"error": "not found"}, 404)
+
+    def do_POST(self) -> None:
+        path = urlparse(self.path).path
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+        except ValueError:
+            self._json({"error": "invalid JSON"}, 400)
+            return
+        if path == "/api/start":
+            if not data.get("url", "").startswith(("http://", "https://")):
+                self._json({"error": "URL must start with http:// or https://"}, 400)
+                return
+            jid = new_job()
+            threading.Thread(target=run_job, args=(jid, data), daemon=True).start()
+            self._json({"job": jid})
+            return
+        if path == "/api/cancel":
+            job = get_job(data.get("job", ""))
+            if job is None:
+                self._json({"error": "unknown job"}, 404)
+                return
+            job["cancel"].set()
+            self._json({"ok": True})
+            return
+        self._json({"error": "not found"}, 404)
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="proxy-dl browser UI")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--no-browser", action="store_true")
+    args = p.parse_args(argv)
+    srv = ThreadingHTTPServer((args.host, args.port), Handler)
+    url = "http://%s:%d/" % (args.host, args.port)
+    print("proxy-dl web UI: %s" % url)
+    print("press Ctrl+C to stop")
+    if not args.no_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
