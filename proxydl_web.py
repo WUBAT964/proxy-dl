@@ -21,6 +21,7 @@ from typing import Dict, Optional
 from urllib.parse import parse_qs, urlparse
 
 import proxydl
+import netdisk
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -98,6 +99,8 @@ def run_job(jid: str, data: dict) -> None:
                 no_resume=not bool(data.get("resume", True)),
                 no_parallel=False,
                 sha256=data.get("sha256") or None,
+                headers=data.get("headers") or None,
+                quiet=True,  # progress goes to the UI, not the log buffer
             )
             func = proxydl.cmd_download
         elif mode == "verify":
@@ -108,6 +111,8 @@ def run_job(jid: str, data: dict) -> None:
                 segment=proxydl.size_int(str(data.get("segment") or "4m")),
                 repair=bool(data.get("repair")),
                 sha256=data.get("sha256") or None,
+                headers=data.get("headers") or None,
+                quiet=True,
             )
             func = proxydl.cmd_verify
         else:
@@ -204,6 +209,29 @@ class Handler(BaseHTTPRequestHandler):
                 return
             job["cancel"].set()
             self._json({"ok": True})
+            return
+        if path == "/api/netdisk/resolve":
+            url = data.get("url", "").strip()
+            if not url.startswith(("http://", "https://")):
+                self._json({"error": "URL must start with http:// or https://"}, 400)
+                return
+            try:
+                provider, files = netdisk.resolve(
+                    url,
+                    code=data.get("code") or None,
+                    cookie=data.get("cookie") or None,
+                    timeout=float(data.get("timeout") or 20),
+                )
+                self._json({
+                    "provider": provider,
+                    "files": [
+                        {"name": f.name, "url": f.url, "size": f.size,
+                         "headers": f.headers}
+                        for f in files
+                    ],
+                })
+            except netdisk.NetdiskError as exc:
+                self._json({"error": str(exc)}, 400)
             return
         self._json({"error": "not found"}, 404)
 

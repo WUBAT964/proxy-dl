@@ -6,7 +6,7 @@ Pure standard library. Python 3.8+.
 Features: explicit proxy, segmented parallel download, resume, HTTP Range
 verification and repair, SHA-256 checking, retry with backoff.
 
-v1.1.0 performance update:
+v1.2.0 performance update:
   * streaming block transfer (constant memory, no whole-segment buffering)
   * mid-stream resume from the exact byte offset after a dropped connection
   * parallel verify/repair with per-thread file handles
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import ssl
@@ -31,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
@@ -74,6 +75,7 @@ class Progress:
     _last_t: float = field(default_factory=time.time, repr=False)
     _last_done: int = 0
     listener: object = field(default=None, repr=False)  # optional on_update(done,total,speed)
+    quiet: bool = False  # True = no stderr progress rendering (UI owns progress)
 
     def add(self, n: int) -> None:
         with self._lock:
@@ -112,6 +114,8 @@ class Progress:
                 self.listener(done, self.total, speed)
             except Exception:
                 pass  # a broken UI listener must never kill the download
+        if self.quiet:
+            return  # UI has the progress bar; avoid flooding stderr / job logs
         pct = (done / self.total * 100) if self.total else 0.0
         filled = max(0, min(40, int(pct * 0.4)))
         bar = "[" + "#" * filled + "-" * (40 - filled) + "]"
@@ -126,6 +130,8 @@ class Progress:
         sys.stderr.flush()
 
     def finish(self) -> None:
+        if self.quiet:
+            return
         self.render(force=True)
         sys.stderr.write("\n")
         sys.stderr.flush()
@@ -207,6 +213,7 @@ def probe(
     opener: urllib.request.OpenerDirector,
     timeout: float,
     retries: int,
+    extra_headers: Optional[Dict[str, str]] = None,
 ) -> RemoteInfo:
     """Detect size and Range support via HEAD, falling back to a 1-byte GET."""
     size: Optional[int] = None
@@ -214,9 +221,10 @@ def probe(
     etag = None
     lastmod = None
     final_url = url
+    eh = dict(extra_headers or {})
 
     try:
-        resp = http_open(opener, request(url, method="HEAD"), timeout, retries, "HEAD")
+        resp = http_open(opener, request(url, eh, method="HEAD"), timeout, retries, "HEAD")
         with resp:
             final_url = resp.geturl()
             etag = resp.headers.get("ETag")
@@ -232,9 +240,11 @@ def probe(
     if size is None or not ranges:
         # Some servers lie about HEAD or omit Accept-Ranges. Probe with GET.
         try:
+            ph = dict(eh)
+            ph["Range"] = "bytes=0-0"
             resp = http_open(
                 opener,
-                request(url, {"Range": "bytes=0-0"}),
+                request(url, ph),
                 timeout,
                 retries,
                 "range probe",
@@ -337,6 +347,7 @@ def iter_range(
     opener: urllib.request.OpenerDirector,
     timeout: float,
     retries: int,
+    extra_headers: Optional[Dict[str, str]] = None,
 ) -> Iterator[Tuple[int, bytes]]:
     """Yield (absolute_offset, block) for [start, end] in bounded memory.
 
@@ -347,10 +358,9 @@ def iter_range(
     attempt = 0
     while pos <= end:
         try:
-            resp = opener.open(
-                request(url, {"Range": "bytes=%d-%d" % (pos, end)}),
-                timeout=timeout,
-            )
+            hdr = dict(extra_headers or {})
+            hdr["Range"] = "bytes=%d-%d" % (pos, end)
+            resp = opener.open(request(url, hdr), timeout=timeout)
             with resp:
                 if resp.status != 206:
                     raise ProxyDLError(
@@ -409,8 +419,9 @@ def cmd_download(
     url = args.url
     out = args.output or os.path.basename(urllib.parse.urlparse(url).path) or "download.bin"
     opener = build_opener(args.proxy, args.insecure)
+    extra_headers = getattr(args, "headers", None) or None
     print("probing %s" % url)
-    info = probe(url, opener, args.timeout, args.retries)
+    info = probe(url, opener, args.timeout, args.retries, extra_headers)
     if info.size is None:
         raise ProxyDLError("could not determine file size; use --no-parallel and try again")
     print("  size: %s | ranges: %s%s" % (
@@ -457,7 +468,8 @@ def cmd_download(
         ranges[i][1] - ranges[i][0] + 1
         for i in completed if i < len(ranges)
     )
-    progress = Progress(info.size, listener=on_update)
+    progress = Progress(info.size, listener=on_update,
+                        quiet=bool(getattr(args, "quiet", False)))
     progress.reset(resumed)
     progress.render(force=True)
 
@@ -481,7 +493,8 @@ def cmd_download(
             op = thread_opener(args.proxy, args.insecure)
             with open(out, "r+b") as fh:
                 for pos, data in iter_range(
-                    info.final_url, start, end, op, args.timeout, args.retries
+                    info.final_url, start, end, op, args.timeout, args.retries,
+                    getattr(args, "headers", None) or None
                 ):
                     if cancel_event is not None and cancel_event.is_set():
                         raise _Cancelled()
@@ -582,7 +595,8 @@ def cmd_verify(
     """Compare a local file against the remote byte-by-byte via Range requests."""
     opener = build_opener(args.proxy, args.insecure)
     print("probing %s" % args.url)
-    info = probe(args.url, opener, args.timeout, args.retries)
+    info = probe(args.url, opener, args.timeout, args.retries,
+                 getattr(args, "headers", None) or None)
 
     if not os.path.exists(args.file):
         raise ProxyDLError("local file not found: %s" % args.file)
@@ -615,7 +629,8 @@ def cmd_verify(
     repaired: List[str] = []
     errors: List[str] = []
     result_lock = threading.Lock()
-    progress = Progress(total, listener=on_update)
+    progress = Progress(total, listener=on_update,
+                        quiet=bool(getattr(args, "quiet", False)))
     stop = threading.Event()
     reporter_thread = threading.Thread(target=_reporter, args=(progress, stop), daemon=True)
     reporter_thread.start()
@@ -626,7 +641,8 @@ def cmd_verify(
         try:
             with open(args.file, mode) as fh:
                 for pos, data in iter_range(
-                    info.final_url, start, end, op, args.timeout, args.retries
+                    info.final_url, start, end, op, args.timeout, args.retries,
+                    getattr(args, "headers", None) or None
                 ):
                     if cancel_event is not None and cancel_event.is_set():
                         raise _Cancelled()

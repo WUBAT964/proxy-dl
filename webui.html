@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>proxy-dl · 可靠的下载工具</title>
+<title>proxy-dl · 可靠的下载工具 / Reliable Downloader</title>
 <style>
   :root{
     --bg:#0f1419; --panel:#1a2129; --panel2:#222b35; --line:#313c48;
@@ -14,6 +14,7 @@
   body{margin:0;background:var(--bg);color:var(--fg);
        font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
   .wrap{max-width:900px;margin:0 auto;padding:32px 20px}
+  header{display:flex;justify-content:space-between;align-items:flex-start}
   h1{font-size:24px;margin:0 0 4px}
   h1 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
   .sub{color:var(--muted);margin:0 0 24px}
@@ -21,7 +22,7 @@
            padding:16px 18px;margin:0 0 16px}
   legend{padding:0 8px;color:var(--accent);font-size:13px;font-weight:600}
   .row{display:flex;gap:12px;align-items:center;margin:8px 0}
-  .row label{width:78px;flex:none;color:var(--muted)}
+  .row .lb{width:96px;flex:none;color:var(--muted)}
   .row input[type=text],.row input[type=number],.row select{
     flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);
     border-radius:6px;color:var(--fg);padding:8px 10px;font:inherit;outline:none}
@@ -29,7 +30,7 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
   .checks{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;color:var(--muted)}
   .checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
-  .btns{display:flex;gap:10px;margin:18px 0}
+  .btns{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap;align-items:center}
   button{font:inherit;padding:9px 18px;border-radius:7px;border:1px solid var(--line);
          background:var(--panel2);color:var(--fg);cursor:pointer;transition:.15s}
   button:hover:not(:disabled){border-color:var(--accent);background:#2a3644}
@@ -37,6 +38,7 @@
   button.primary{background:var(--accent);border-color:var(--accent);color:#06131f;font-weight:600}
   button.primary:hover:not(:disabled){background:#6bbaff}
   button.danger{color:var(--err);border-color:#6b2b2b}
+  button.lang{padding:5px 12px;font-size:12px}
   .bar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden;
        border:1px solid var(--line)}
   .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#7ee0a0);
@@ -49,55 +51,71 @@
        background:var(--panel2);color:var(--muted)}
   .tag.running{color:var(--accent)} .tag.done{color:var(--ok)}
   .tag.failed{color:var(--err)} .tag.cancelled{color:var(--warn)}
-  @media(max-width:640px){.grid{grid-template-columns:1fr}.row label{width:64px}}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}.row .lb{width:80px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>proxy-dl <small>v<span id="ver">?</span> · 烂网络下的可靠下载</small></h1>
-  <p class="sub">分段并行 · 断点续传 · 逐段校验修复 · 代理支持</p>
+  <header>
+    <div>
+      <h1>proxy-dl <small data-i18n="tagline">v1.2.0 · 烂网络下的可靠下载</small></h1>
+      <p class="sub" data-i18n="subtitle">分段并行 · 断点续传 · 逐段校验修复 · 代理支持</p>
+    </div>
+    <button class="lang" id="lang" title="Switch language">EN</button>
+  </header>
 
   <fieldset>
-    <legend>下载源</legend>
-    <div class="row"><label>URL</label><input type="text" id="url" placeholder="https://example.com/big.iso"></div>
-    <div class="row"><label>保存到</label><input type="text" id="output" placeholder="留空自动取 URL 文件名"></div>
-    <div class="row"><label>代理</label><input type="text" id="proxy" placeholder="留空读取环境变量"></div>
-    <div class="row"><label>SHA-256</label><input type="text" id="sha256" placeholder="可选，下载后校验"></div>
+    <legend data-i18n="netdisk">网盘分享链接 / Cloud share link</legend>
+    <div class="row"><span class="lb" data-i18n="shareUrl">分享链接</span><input type="text" id="shareUrl" data-ph="sharePh"></div>
+    <div class="row"><span class="lb" data-i18n="code">提取码</span><input type="text" id="code" width="8" style="max-width:120px" placeholder="如 abcd">
+      <span class="lb" data-i18n="cookie" style="width:auto">Cookie</span><input type="text" id="cookie" data-ph="cookiePh"></div>
+    <div class="btns" style="margin:10px 0 0">
+      <button id="b-resolve" data-i18n="resolve">解析文件列表</button>
+    </div>
+    <div id="netdiskResult" style="margin-top:12px"></div>
   </fieldset>
 
   <fieldset>
-    <legend>选项</legend>
+    <legend data-i18n="source">下载源 / Source</legend>
+    <div class="row"><span class="lb" data-i18n="url">URL</span><input type="text" id="url" data-ph="urlPh"></div>
+    <div class="row"><span class="lb" data-i18n="saveTo">保存到</span><input type="text" id="output" data-ph="outPh"></div>
+    <div class="row"><span class="lb" data-i18n="proxy">代理</span><input type="text" id="proxy" data-ph="proxyPh"></div>
+    <div class="row"><span class="lb" data-i18n="sha">SHA-256</span><input type="text" id="sha256" data-ph="shaPh"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend data-i18n="options">选项 / Options</legend>
     <div class="grid">
-      <div class="row"><label>并发数</label><input type="number" id="workers" value="6" min="1" max="64"></div>
-      <div class="row"><label>分段大小</label><select id="chunk">
+      <div class="row"><span class="lb" data-i18n="workers">并发数</span><input type="number" id="workers" value="6" min="1" max="64"></div>
+      <div class="row"><span class="lb" data-i18n="chunk">分段大小</span><select id="chunk">
         <option>1m</option><option>4m</option><option selected>8m</option>
         <option>16m</option><option>32m</option></select></div>
-      <div class="row"><label>超时(秒)</label><input type="number" id="timeout" value="60" min="5"></div>
-      <div class="row"><label>重试次数</label><input type="number" id="retries" value="5" min="0"></div>
+      <div class="row"><span class="lb" data-i18n="timeout">超时(秒)</span><input type="number" id="timeout" value="60" min="5"></div>
+      <div class="row"><span class="lb" data-i18n="retries">重试次数</span><input type="number" id="retries" value="5" min="0"></div>
     </div>
     <div class="checks">
-      <label><input type="checkbox" id="resume" checked> 断点续传</label>
-      <label><input type="checkbox" id="repair"> 修复损坏段(校验时)</label>
-      <label><input type="checkbox" id="insecure"> 跳过 TLS 证书校验</label>
+      <label><input type="checkbox" id="resume" checked> <span data-i18n="resume">断点续传</span></label>
+      <label><input type="checkbox" id="repair"> <span data-i18n="repair">修复损坏段(校验时)</span></label>
+      <label><input type="checkbox" id="insecure"> <span data-i18n="insecure">跳过 TLS 证书校验</span></label>
     </div>
   </fieldset>
 
   <div class="btns">
-    <button class="primary" id="b-download">开始下载</button>
-    <button id="b-verify">校验 / 修复</button>
-    <button id="b-info">查看文件信息</button>
-    <button class="danger" id="b-cancel" disabled>停止</button>
-    <span class="tag" id="state">就绪</span>
+    <button class="primary" id="b-download" data-i18n="download">开始下载</button>
+    <button id="b-verify" data-i18n="verify">校验 / 修复</button>
+    <button id="b-info" data-i18n="info">查看文件信息</button>
+    <button class="danger" id="b-cancel" disabled data-i18n="stop">停止</button>
+    <span class="tag" id="state" data-i18n="ready">就绪</span>
   </div>
 
   <fieldset>
-    <legend>进度</legend>
+    <legend data-i18n="progress">进度 / Progress</legend>
     <div class="bar"><i id="fill"></i></div>
     <div class="stat"><span id="pct">0%</span><span id="speed">—</span></div>
   </fieldset>
 
   <fieldset>
-    <legend>日志</legend>
+    <legend data-i18n="logs">日志 / Logs</legend>
     <div id="log"></div>
   </fieldset>
 </div>
@@ -105,11 +123,70 @@
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  let job=null, timer=null, lastLog=0;
-  const human=n=>{n=+n;if(!isFinite(n))return '—';
-    for(const u of ['B','K','M','G','T']){if(Math.abs(n)<1024)return u==='B'?Math.round(n)+u:n.toFixed(1)+u;n/=1024}return n.toFixed(1)+'P'};
+  const I18N={
+    zh:{
+      tagline:"v1.2.0 · 烂网络下的可靠下载",
+      subtitle:"分段并行 · 断点续传 · 逐段校验修复 · 代理支持",
+      netdisk:"网盘分享链接 / Cloud share link",shareUrl:"分享链接",sharePh:"https://pan.baidu.com/s/...  或  直链",
+      code:"提取码",cookie:"Cookie",cookiePh:"可选，登录后自己的 Cookie",resolve:"解析文件列表",
+      selectAll:"全选",downloadSelected:"下载选中",noFiles:"没有解析出文件",resolved:"解析出 %d 个文件",
+      source:"下载源 / Source",url:"URL",urlPh:"https://example.com/big.iso",
+      saveTo:"保存到",outPh:"留空自动取 URL 文件名",
+      proxy:"代理",proxyPh:"留空读取环境变量",
+      sha:"SHA-256",shaPh:"可选，下载后校验",
+      options:"选项 / Options",workers:"并发数",chunk:"分段大小",
+      timeout:"超时(秒)",retries:"重试次数",
+      resume:"断点续传",repair:"修复损坏段(校验时)",insecure:"跳过 TLS 证书校验",
+      download:"开始下载",verify:"校验 / 修复",info:"查看文件信息",stop:"停止",ready:"就绪",
+      progress:"进度 / Progress",logs:"日志 / Logs",
+      running:"运行中",done:"完成",failed:"失败",cancelled:"已取消",cancelling:"取消中…",
+      errUrl:"请输入 http:// 或 https:// 开头的 URL",
+      errStart:"错误",finished:"== 完成 ==",
+      finFailed:"== 失败 ==",finCancel:"== 已取消 ==",
+      unitB:"B",unitS:"/s"
+    },
+    en:{
+      tagline:"v1.2.0 · reliable downloads on bad networks",
+      subtitle:"Parallel segments · resume · Range verify & repair · proxy support",
+      netdisk:"Cloud share link",shareUrl:"Share URL",sharePh:"https://pan.baidu.com/s/...  or direct link",
+      code:"Access code",cookie:"Cookie",cookiePh:"Optional, your own logged-in cookie",resolve:"Resolve files",
+      selectAll:"Select all",downloadSelected:"Download selected",noFiles:"No files found",resolved:"%d file(s) resolved",
+      source:"Source",url:"URL",urlPh:"https://example.com/big.iso",
+      saveTo:"Save as",outPh:"Leave blank to use URL filename",
+      proxy:"Proxy",proxyPh:"Leave blank to use environment variables",
+      sha:"SHA-256",shaPh:"Optional, verified after download",
+      options:"Options",workers:"Workers",chunk:"Segment",
+      timeout:"Timeout (s)",retries:"Retries",
+      resume:"Resume",repair:"Repair bad blocks (verify)",insecure:"Skip TLS verification",
+      download:"Download",verify:"Verify / Repair",info:"File info",stop:"Stop",ready:"Ready",
+      progress:"Progress",logs:"Logs",
+      running:"Running",done:"Done",failed:"Failed",cancelled:"Cancelled",cancelling:"Cancelling…",
+      errUrl:"Please enter a URL starting with http:// or https://",
+      errStart:"Error",finished:"== Done ==",
+      finFailed:"== Failed ==",finCancel:"== Cancelled ==",
+      unitB:"B",unitS:"/s"
+    }
+  };
+  let lang='zh',job=null,timer=null,lastLog=0,pendingHeaders=null;
 
-  fetch('/api/health').then(r=>r.json()).then(d=>{$('ver').textContent=d.version||'1.1.0'}).catch(()=>{});
+  function t(k){return (I18N[lang]||I18N.zh)[k]||k}
+  function applyLang(){
+    document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+    document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+    document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=t(el.dataset.ph)});
+    $('lang').textContent=lang==='zh'?'EN':'中';
+    if(!job){$('state').textContent=t('ready')}
+  }
+  $('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang()};
+  applyLang();
+
+  const human=n=>{n=+n;if(!isFinite(n))return '—';
+    const u=t('unitB');
+    for(const x of [u,'K','M','G','T']){if(Math.abs(n)<1024)return x===u?Math.round(n)+x:n.toFixed(1)+x;n/=1024}return n.toFixed(1)+'P'};
+
+  fetch('/api/health').then(r=>r.json()).then(d=>{
+    document.querySelector('h1 small').textContent=(d.version||'1.1.0')+' · '+(lang==='zh'?'烂网络下的可靠下载':'reliable downloads on bad networks');
+  }).catch(()=>{});
 
   function fields(){
     return {
@@ -118,59 +195,110 @@
       workers:+$('workers').value||6, chunk:$('chunk').value,
       timeout:+$('timeout').value||60, retries:+$('retries').value|0,
       resume:$('resume').checked, repair:$('repair').checked,
-      insecure:$('insecure').checked
+      insecure:$('insecure').checked, headers:pendingHeaders
     };
   }
-  function logLine(s){
-    const el=$('log');
-    el.textContent+=s+'\n';
-    el.scrollTop=el.scrollHeight;
-  }
+  function logLine(s){const el=$('log');el.textContent+=s+'\n';el.scrollTop=el.scrollHeight}
   function setState(s,cls){$('state').textContent=s;$('state').className='tag '+(cls||'')}
-  function busy(b){
-    ['b-download','b-verify','b-info'].forEach(id=>$(id).disabled=b);
-    $('b-cancel').disabled=!b;
-  }
+  function busy(b){['b-download','b-verify','b-info'].forEach(id=>$(id).disabled=b);$('b-cancel').disabled=!b}
 
   function start(mode){
+    pendingHeaders=null;  // never leak a netdisk cookie into a manual download
     const d=fields();
-    if(!/^https?:\/\//.test(d.url)){alert('请输入 http:// 或 https:// 开头的 URL');return}
+    if(!/^https?:\/\//.test(d.url)){alert(t('errUrl'));return}
     d.mode=mode;
     $('log').textContent='';
     logLine('>>> '+mode+' '+d.url);
-    setState('运行中','running'); busy(true);
+    setState(t('running'),'running'); busy(true);
     $('fill').style.width='0%'; $('pct').textContent='0%'; $('speed').textContent='—';
     fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
       .then(r=>r.json()).then(res=>{
-        if(res.error){logLine('错误: '+res.error);setState('失败','failed');busy(false);return}
+        if(res.error){logLine(t('errStart')+': '+res.error);setState(t('failed'),'failed');busy(false);return}
         job=res.job; lastLog=0;
         timer=setInterval(poll,350);
-      }).catch(e=>{logLine('错误: '+e);setState('失败','failed');busy(false)});
+      }).catch(e=>{logLine(t('errStart')+': '+e);setState(t('failed'),'failed');busy(false)});
   }
 
   function poll(){
     if(!job)return;
     fetch('/api/status?job='+encodeURIComponent(job)).then(r=>r.json()).then(s=>{
-      if(s.error){logLine('错误: '+s.error);return}
+      if(s.error){logLine(t('errStart')+': '+s.error);return}
       if(s.total>0){
         const p=Math.min(100,s.done/s.total*100);
         $('fill').style.width=p.toFixed(1)+'%';
         $('pct').textContent=p.toFixed(1)+'%';
-        $('speed').textContent=human(s.done)+' / '+human(s.total)+'  ·  '+human(s.speed)+'/s';
+        $('speed').textContent=human(s.done)+' / '+human(s.total)+'  ·  '+human(s.speed)+t('unitS');
       }
-      if(s.logs && s.logs.length>lastLog){
-        s.logs.slice(lastLog).forEach(logLine);
-        lastLog=s.logs.length;
-      }
+      if(s.logs && s.logs.length>lastLog){s.logs.slice(lastLog).forEach(logLine);lastLog=s.logs.length}
       if(s.status!=='running'){
-        clearInterval(timer);timer=null;
-        busy(false);
-        const map={done:['完成','done'],failed:['失败','failed'],cancelled:['已取消','cancelled']};
+        clearInterval(timer);timer=null;busy(false);
+        const map={done:[t('done'),'done'],failed:[t('failed'),'failed'],cancelled:[t('cancelled'),'cancelled']};
         const m=map[s.status]||[s.status,''];
         setState(m[0],m[1]); logLine('\n== '+m[0]+' ==');
       }
     }).catch(()=>{});
   }
+
+  // ---- netdisk resolve + selectable download queue ----
+  let shareFiles=[];
+  function renderShare(){
+    const box=$('netdiskResult');
+    if(!shareFiles.length){box.textContent=t('noFiles');return}
+    let h='<div style="color:var(--ok);margin-bottom:8px">'+t('resolved').replace('%d',shareFiles.length)+'</div>';
+    h+='<label style="color:var(--muted)"><input type="checkbox" id="selAll" checked> '+t('selectAll')+'</label><br>';
+    shareFiles.forEach((f,i)=>{
+      const sz=f.size?human(f.size):'?';
+      h+='<label style="display:block;padding:4px 0"><input type="checkbox" class="selFile" data-i="'+i+'" checked> '
+        +f.name+' <span style="color:var(--muted)">('+sz+')</span></label>';
+    });
+    h+='<button id="b-dlsel" style="margin-top:10px" class="primary">'+t('downloadSelected')+'</button>';
+    box.innerHTML=h;
+    $('selAll').onclick=e=>document.querySelectorAll('.selFile').forEach(c=>c.checked=e.target.checked);
+    $('b-dlsel').onclick=downloadSelected;
+  }
+  function resolveShare(){
+    const url=$('shareUrl').value.trim();
+    if(!/^https?:\/\//.test(url)){alert(t('errUrl'));return}
+    $('netdiskResult').textContent='…';
+    fetch('/api/netdisk/resolve',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:url,code:$('code').value.trim(),cookie:$('cookie').value.trim()})})
+      .then(r=>r.json()).then(res=>{
+        if(res.error){$('netdiskResult').textContent=t('errStart')+': '+res.error;return}
+        shareFiles=res.files||[];renderShare();
+      }).catch(e=>{$('netdiskResult').textContent=t('errStart')+': '+e});
+  }
+  function downloadSelected(){
+    const picks=[...document.querySelectorAll('.selFile:checked')].map(c=>shareFiles[+c.dataset.i]);
+    if(!picks.length)return;
+    $('log').textContent='';
+    let i=0;
+    function next(){
+      if(i>=picks.length){logLine('\n== '+t('done')+' ==');busy(false);setState(t('done'),'done');return}
+      const f=picks[i++];
+      logLine('\n>>> '+f.name+'  '+f.url);
+      const d=fields();d.url=f.url;d.mode='download';
+      d.output=d.output||f.name;
+      pendingHeaders=f.headers||null;
+      fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+        .then(r=>r.json()).then(res=>{
+          if(res.error){logLine(t('errStart')+': '+res.error);next();return}
+          job=res.job;lastLog=0;clearInterval(timer);timer=setInterval(()=>pollOnce(next),350);
+        });
+    }
+    busy(true);setState(t('running'),'running');next();
+  }
+  function pollOnce(onDone){
+    if(!job)return;
+    fetch('/api/status?job='+encodeURIComponent(job)).then(r=>r.json()).then(s=>{
+      if(s.error)return;
+      if(s.total>0){const p=Math.min(100,s.done/s.total*100);
+        $('fill').style.width=p.toFixed(1)+'%';$('pct').textContent=p.toFixed(1)+'%';
+        $('speed').textContent=human(s.done)+' / '+human(s.total)+'  ·  '+human(s.speed)+t('unitS')}
+      if(s.logs&&s.logs.length>lastLog){s.logs.slice(lastLog).forEach(logLine);lastLog=s.logs.length}
+      if(s.status!=='running'){clearInterval(timer);timer=null;onDone&&onDone()}
+    }).catch(()=>{});
+  }
+  $('b-resolve').onclick=resolveShare;
 
   $('b-download').onclick=()=>start('download');
   $('b-verify').onclick=()=>start('verify');
@@ -178,7 +306,7 @@
   $('b-cancel').onclick=()=>{
     if(!job)return;
     fetch('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({job:job})}).then(()=>setState('取消中…','cancelled'));
+      body:JSON.stringify({job:job})}).then(()=>setState(t('cancelling'),'cancelled'));
   };
 })();
 </script>

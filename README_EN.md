@@ -1,0 +1,195 @@
+# proxy-dl
+
+**Reliable downloads on unreliable networks.**
+
+A zero-dependency downloader available as **CLI / browser UI / standalone exe**. Built for three real-world pain points:
+
+- 🐢 Direct connections are blocked; you must use a flaky local proxy
+- 🔌 Downloads die halfway and you have to start over
+- 💾 A large ISO finishes corrupted, but you can't tell which part is bad — so you redownload everything
+
+`proxy-dl` solves all three with **parallel segments + resume + HTTP Range byte-level verification and repair**.
+
+[中文文档 / Chinese README](README.md)
+
+## Features
+
+- ✅ **Explicit proxy** — `--proxy http://127.0.0.1:8080`, or read `HTTP_PROXY` / `HTTPS_PROXY` automatically
+- ✅ **Parallel segments** — 6 workers by default; one stalled segment no longer blocks the whole file
+- ✅ **Resume** — every segment is journaled; rerun skips completed ones
+- ✅ **Verify & repair** — `verify --repair` compares segment by segment and rewrites only the bad blocks
+- ✅ **SHA-256 checking** — after download or during verification
+- ✅ **Exponential backoff** — transient network failures retry automatically
+- ✅ **Mid-stream resume** — a dropped connection resumes from the exact byte, not the segment start
+- ✅ **Browser UI** — zero-dependency, cross-platform
+- ✅ **Standalone exe** — Windows single file, no Python required, double-click to run
+- ✅ **Zero dependencies** — Python standard library only, 3.8+, Windows / Linux / macOS
+
+## Cloud-drive share links + access codes (new in v1.2.0)
+
+In the "Cloud share link" panel at the top of the Web UI:
+
+1. Paste a share link (Baidu / Quark / Lanzou / any direct link)
+2. Enter the access code if required
+3. For drives that require login to list files, provide **your own** cookie
+4. Click "Resolve files" → check the ones you want → "Download selected"
+
+From the CLI:
+
+```bash
+python netdisk.py 'https://pan.baidu.com/s/xxxx' --code abcd
+python netdisk.py <url> --code 1234 --cookie 'BDUSS=...' --json
+```
+
+Resolved files are downloaded with the required UA / Cookie headers intact.
+
+**Honest limits**:
+- Anonymous-accessible shares work; login-gated drives need you to supply a cookie
+- No code cracking, no rate-limit bypass, no permission escalation — server-side throttling can't be beaten by any downloader
+- Some providers (Aliyun / Google / OneDrive) have no anonymous adapter; grab the real direct link and use normal download
+
+## Three ways to use it
+
+### 1. Standalone exe (no Python needed) ⭐
+
+Download `releases/proxy-dl.exe` (or from Releases), double-click — the browser UI opens. Icon included, nothing to install.
+
+```cmd
+proxy-dl.exe --help      :: CLI is embedded too
+```
+
+### 2. Graphical UI (with Python)
+
+```bash
+# Browser UI — recommended, works everywhere, no tkinter needed
+python proxydl_web.py
+# then open http://127.0.0.1:8765
+
+# tkinter desktop UI — needs Python built with tkinter
+python proxydl_gui.py
+```
+
+Both UIs have a **中文 / EN language switch** in the top-right corner.
+
+### 3. Command line
+
+```bash
+python proxydl.py --help
+```
+
+## Install
+
+```bash
+# Single file, no dependencies
+curl -O https://raw.githubusercontent.com/WUBAT964/proxy-dl/main/proxydl.py
+python proxydl.py --help
+
+# Or clone the repo
+git clone https://github.com/WUBAT964/proxy-dl.git
+cd proxy-dl
+python proxydl.py --help
+```
+
+## Usage
+
+### Download
+
+```bash
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --proxy http://127.0.0.1:8080
+
+# With checksum verification
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --sha256 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+# Fragile proxy: fewer workers, smaller chunks, more retries
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --workers 3 --chunk 4m --retries 8 --timeout 90
+```
+
+After Ctrl+C or a disconnect, **rerun the same command** — progress is read from `.proxydl.json`. Use `--no-resume` to start over.
+
+### Inspect remote file
+
+```bash
+python proxydl.py info https://example.com/big.iso
+# URL / Size / Range support / ETag / Last-Modified
+```
+
+### Verify & repair (the killer feature)
+
+```bash
+# Only check — reports how many segments differ
+python proxydl.py verify https://example.com/big.iso big.iso
+
+# Check and repair — only bad segments are overwritten
+python proxydl.py verify https://example.com/big.iso big.iso --repair -w 12
+
+# Known good checksum: SHA-256 first (faster), then byte-level locate on mismatch
+python proxydl.py verify https://example.com/big.iso big.iso --sha256 9f86d... --repair
+```
+
+`--repair` requests each byte range from the server, compares it locally, and **overwrites only the differing blocks**. An 8 GB ISO with a few MB of corruption takes minutes instead of a full redownload.
+
+> Requires HTTP Range support (`info` tells you). Almost all HTTP mirrors support it.
+
+### Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--proxy URL` | Proxy URL; blank = environment variables | env |
+| `-o, --output` | Output path | URL basename |
+| `-w, --workers` | Parallel segments / verify workers | 6 |
+| `--chunk SIZE` | Segment size, e.g. `8m` / `512k` | `8m` |
+| `--no-resume` | Ignore saved progress | off |
+| `--no-parallel` | Single stream (auto fallback when no Range) | off |
+| `--sha256 HASH` | Expected SHA-256 | none |
+| `--timeout SEC` | Per-request timeout | 60 |
+| `--retries N` | Retries per segment | 5 |
+| `--insecure` | Skip TLS certificate verification | off |
+| `--segment SIZE` | `verify` block size | `4m` |
+| `--repair` | Overwrite bad segments in `verify` | off |
+
+## How it works
+
+1. `probe` — `HEAD` for size, ETag, Range support; falls back to a 1-byte `GET Range` if HEAD is blocked.
+2. `download` — splits the file into byte ranges; each worker has its **own file handle** (no lock contention) and streams data in **256 KB blocks** with **constant memory**. Segment numbers are journaled at most once per second.
+3. Resume — reads the state and skips completed segments; a mid-stream drop reconnects from the exact byte reached.
+4. `verify` — splits into segments, verifies in parallel by default (`-w` to tune), and `--repair` rewrites only differing blocks.
+
+State is a single file plus a few-KB JSON — no database, no temp-directory bloat.
+
+### v1.1.0 performance
+
+| Optimization | Effect |
+|--------------|--------|
+| Streaming blocks | Memory O(workers × 256KB) instead of O(segments × chunk) |
+| Byte-accurate reconnect | No full-segment retransmission on drops |
+| Parallel verify | `verify -w 12`; benchmark ~1.6x at 8 workers, better on high-latency links |
+| Independent file handles | No disk-write lock contention |
+| Throttled state writes | 2000 segments → at most one write per second |
+| EMA speed | Progress display no longer jumps |
+| Per-thread openers | No shared HTTP handler state across threads |
+
+## Tests
+
+```bash
+python -m unittest -v test_proxydl
+```
+
+12 tests cover: probing, parallel download, SHA-256 pass/fail, resume, parallel verify, corruption detection and repair, streaming blocks, and **mid-stream resume** (simulated truncated responses). Tests use a built-in HTTP server — no internet required.
+
+## Real-world origin
+
+This project came from a machine that must reach the internet through an unstable local proxy: 8 GB ISO downloads kept stalling and ending up with bad blocks. `wget -c` can only resume the last connection and can't locate corruption. `proxy-dl`'s `verify --repair` patches only the damaged segments in minutes instead of redownloading the whole image.
+
+## System compatibility
+
+- **Windows** — high-DPI aware, Chinese font fallback, `proxy-dl.bat` launches with `pythonw` (no console)
+- **macOS** — aqua theme, PingFang/Heiti font fallback
+- **Linux / other Unix** — `proxy-dl.sh` launcher, Noto/WenQuanYi CJK font fallback
+- **No Python at all** — use the standalone `releases/proxy-dl.exe`
+
+## License
+
+MIT © WUBAT964

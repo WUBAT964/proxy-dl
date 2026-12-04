@@ -71,10 +71,45 @@ def default_workers() -> int:
     return max(2, min(6, cpu))
 
 
+I18N = {
+    "zh": {
+        "title": "proxy-dl - 可靠的下载工具", "source": "下载源", "options": "选项",
+        "url": "URL:", "save": "保存到:", "proxy": "代理:", "browse": "浏览...",
+        "proxyPh": "留空则读取环境变量 HTTP_PROXY / HTTPS_PROXY",
+        "workers": "并发:", "chunk": "分段:", "timeout": "超时(秒):", "retries": "重试:",
+        "resume": "断点续传", "repair": "修复损坏段", "insecure": "跳过证书校验",
+        "sha": "SHA-256:", "progress": "进度", "logs": "日志",
+        "ready": "就绪 - 输入 URL 后点击「开始下载」",
+        "download": "开始下载", "info": "查看文件信息", "verify": "校验 / 修复", "stop": "停止",
+        "exit": "退出", "exitMsg": "任务正在进行，确定要取消并退出吗？",
+        "errTitle": "输入错误", "errUrl": "请输入以 http:// 或 https:// 开头的 URL",
+        "errPath": "请填写保存路径（本地文件）", "cancelling": "正在取消...",
+        "done": "完成", "cancelled": "已取消", "failed": "失败", "partial": "部分失败",
+        "err": "错误", "saveAs": "保存为",
+    },
+    "en": {
+        "title": "proxy-dl - Reliable Downloader", "source": "Source", "options": "Options",
+        "url": "URL:", "save": "Save as:", "proxy": "Proxy:", "browse": "Browse...",
+        "proxyPh": "Blank = use HTTP_PROXY / HTTPS_PROXY environment variables",
+        "workers": "Workers:", "chunk": "Segment:", "timeout": "Timeout (s):", "retries": "Retries:",
+        "resume": "Resume", "repair": "Repair bad blocks", "insecure": "Skip TLS verification",
+        "sha": "SHA-256:", "progress": "Progress", "logs": "Logs",
+        "ready": "Ready - enter a URL and click Download",
+        "download": "Download", "info": "File info", "verify": "Verify / Repair", "stop": "Stop",
+        "exit": "Exit", "exitMsg": "A task is running. Cancel it and exit?",
+        "errTitle": "Input error", "errUrl": "Please enter a URL starting with http:// or https://",
+        "errPath": "Please specify a local output path", "cancelling": "Cancelling...",
+        "done": "Done", "cancelled": "Cancelled", "failed": "Failed", "partial": "Partial failure",
+        "err": "Error", "saveAs": "Save as",
+    },
+}
+
+
 class App:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("proxy-dl - 可靠的下载工具")
+        self.lang = "zh"
+        self.root.title(I18N[self.lang]["title"])
         self.root.geometry("760x640")
         self.root.minsize(680, 560)
 
@@ -82,10 +117,35 @@ class App:
         self.cancel_event: Optional[threading.Event] = None
         self.worker: Optional[threading.Thread] = None
         self.busy = False
+        self.labels: dict = {}
 
         self._build_ui()
+        self._apply_lang()
         self.root.after(80, self._drain_queue)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def t(self, key: str) -> str:
+        return I18N[self.lang].get(key, key)
+
+    def _apply_lang(self) -> None:
+        """Refresh every text widget from the active language dictionary."""
+        t = self.t
+        self.root.title(t("title"))
+        self.btn_lang.configure(text="EN" if self.lang == "zh" else "中")
+        for key, widget in self.labels.items():
+            try:
+                if isinstance(widget, tk.StringVar):
+                    widget.set(t(key))
+                else:
+                    widget.configure(text=t(key))
+            except Exception:
+                pass
+        if not self.busy:
+            self.status.set(t("ready"))
+
+    def _toggle_lang(self) -> None:
+        self.lang = "en" if self.lang == "zh" else "zh"
+        self._apply_lang()
 
     # ---------------------------------------------------------------- UI
     def _build_ui(self) -> None:
@@ -103,23 +163,34 @@ class App:
         style.configure("TButton", padding=6)
         style.configure("Accent.TButton", padding=6)
 
+        # language switch at top-right
+        top = ttk.Frame(self.root)
+        top.pack(fill=tk.X)
+        self.btn_lang = ttk.Button(top, text="EN", width=5, command=self._toggle_lang)
+        self.btn_lang.pack(side=tk.RIGHT, padx=12, pady=(8, 0))
+
         main = ttk.Frame(self.root, padding=12)
         main.pack(fill=tk.BOTH, expand=True)
 
+        def reg(key, widget):
+            self.labels[key] = widget
+            return widget
+
         # --- connection frame
-        conn = ttk.LabelFrame(main, text="下载源", padding=10)
+        conn = ttk.LabelFrame(main, text=self.t("source"), padding=10)
+        reg("source", conn)
         conn.pack(fill=tk.X, pady=(0, 8))
         self.url = tk.StringVar()
         self.out = tk.StringVar()
         self.proxy = tk.StringVar()
 
-        self._row(conn, "URL:", self.url, 0, browse=False)
-        self._row(conn, "保存到:", self.out, 1, browse=True)
-        self._row(conn, "代理:", self.proxy, 2,
-                  placeholder="留空则读取环境变量 HTTP_PROXY / HTTPS_PROXY")
+        self._row(conn, "url", self.url, 0, browse=False)
+        self._row(conn, "save", self.out, 1, browse=True)
+        self._row(conn, "proxy", self.proxy, 2, placeholder_key="proxyPh")
 
         # --- options frame
-        opt = ttk.LabelFrame(main, text="选项", padding=10)
+        opt = ttk.LabelFrame(main, text=self.t("options"), padding=10)
+        reg("options", opt)
         opt.pack(fill=tk.X, pady=(0, 8))
         self.workers = tk.IntVar(value=default_workers())
         self.chunk = tk.StringVar(value="8m")
@@ -130,30 +201,35 @@ class App:
         self.insecure = tk.BooleanVar(value=False)
         self.repair = tk.BooleanVar(value=False)
 
-        ttk.Label(opt, text="并发:").grid(row=0, column=0, sticky="w", padx=(0, 4))
+        reg("workers", ttk.Label(opt, text=self.t("workers"))).grid(row=0, column=0, sticky="w", padx=(0, 4))
         ttk.Spinbox(opt, from_=1, to=64, width=5, textvariable=self.workers).grid(row=0, column=1, sticky="w")
-        ttk.Label(opt, text="分段:").grid(row=0, column=2, sticky="w", padx=(12, 4))
+        reg("chunk", ttk.Label(opt, text=self.t("chunk"))).grid(row=0, column=2, sticky="w", padx=(12, 4))
         ttk.Combobox(opt, values=["1m", "4m", "8m", "16m", "32m"], width=6,
                      textvariable=self.chunk).grid(row=0, column=3, sticky="w")
-        ttk.Label(opt, text="超时(秒):").grid(row=0, column=4, sticky="w", padx=(12, 4))
+        reg("timeout", ttk.Label(opt, text=self.t("timeout"))).grid(row=0, column=4, sticky="w", padx=(12, 4))
         ttk.Spinbox(opt, from_=5, to=600, width=6, textvariable=self.timeout).grid(row=0, column=5, sticky="w")
-        ttk.Label(opt, text="重试:").grid(row=0, column=6, sticky="w", padx=(12, 4))
+        reg("retries", ttk.Label(opt, text=self.t("retries"))).grid(row=0, column=6, sticky="w", padx=(12, 4))
         ttk.Spinbox(opt, from_=0, to=20, width=5, textvariable=self.retries).grid(row=0, column=7, sticky="w")
 
-        ttk.Checkbutton(opt, text="断点续传", variable=self.resume).grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(opt, text="修复损坏段", variable=self.repair).grid(row=1, column=2, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(opt, text="跳过证书校验", variable=self.insecure).grid(row=1, column=4, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Label(opt, text="SHA-256:").grid(row=2, column=0, sticky="w", pady=(8, 0))
+        reg("resume", ttk.Checkbutton(opt, text=self.t("resume"), variable=self.resume)).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        reg("repair", ttk.Checkbutton(opt, text=self.t("repair"), variable=self.repair)).grid(
+            row=1, column=2, columnspan=2, sticky="w", pady=(8, 0))
+        reg("insecure", ttk.Checkbutton(opt, text=self.t("insecure"), variable=self.insecure)).grid(
+            row=1, column=4, columnspan=2, sticky="w", pady=(8, 0))
+        reg("sha", ttk.Label(opt, text=self.t("sha"))).grid(row=2, column=0, sticky="w", pady=(8, 0))
         ttk.Entry(opt, textvariable=self.sha256, width=70).grid(row=2, column=1, columnspan=7,
                                                                 sticky="ew", pady=(8, 0))
         opt.columnconfigure(7, weight=1)
 
         # --- progress
-        prog = ttk.LabelFrame(main, text="进度", padding=10)
+        prog = ttk.LabelFrame(main, text=self.t("progress"), padding=10)
+        reg("progress", prog)
         prog.pack(fill=tk.X, pady=(0, 8))
         self.pb = ttk.Progressbar(prog, mode="determinate", maximum=100)
         self.pb.pack(fill=tk.X)
-        self.status = tk.StringVar(value="就绪 - 输入 URL 后点击「开始下载」")
+        self.status = tk.StringVar(value=self.t("ready"))
+        self.labels["ready"] = self.status
         ttk.Label(prog, textvariable=self.status, anchor="w").pack(fill=tk.X, pady=(6, 0))
         self.detail = tk.StringVar(value="")
         ttk.Label(prog, textvariable=self.detail, anchor="w", foreground="#666").pack(fill=tk.X)
@@ -161,17 +237,24 @@ class App:
         # --- buttons
         btns = ttk.Frame(main)
         btns.pack(fill=tk.X, pady=(0, 8))
-        self.btn_dl = ttk.Button(btns, text="开始下载", command=self.start_download, style="Accent.TButton")
+        self.btn_dl = ttk.Button(btns, text=self.t("download"),
+                                 command=self.start_download, style="Accent.TButton")
+        reg("download", self.btn_dl)
         self.btn_dl.pack(side=tk.LEFT, padx=(0, 6))
-        self.btn_info = ttk.Button(btns, text="查看文件信息", command=self.start_info)
+        self.btn_info = ttk.Button(btns, text=self.t("info"), command=self.start_info)
+        reg("info", self.btn_info)
         self.btn_info.pack(side=tk.LEFT, padx=(0, 6))
-        self.btn_verify = ttk.Button(btns, text="校验 / 修复", command=self.start_verify)
+        self.btn_verify = ttk.Button(btns, text=self.t("verify"), command=self.start_verify)
+        reg("verify", self.btn_verify)
         self.btn_verify.pack(side=tk.LEFT, padx=(0, 6))
-        self.btn_cancel = ttk.Button(btns, text="停止", command=self.cancel, state=tk.DISABLED)
+        self.btn_cancel = ttk.Button(btns, text=self.t("stop"),
+                                     command=self.cancel, state=tk.DISABLED)
+        reg("stop", self.btn_cancel)
         self.btn_cancel.pack(side=tk.LEFT)
 
         # --- log
-        logf = ttk.LabelFrame(main, text="日志", padding=6)
+        logf = ttk.LabelFrame(main, text=self.t("logs"), padding=6)
+        reg("logs", logf)
         logf.pack(fill=tk.BOTH, expand=True)
         self.log = tk.Text(logf, height=10, wrap=tk.WORD, state=tk.DISABLED)
         sb = ttk.Scrollbar(logf, command=self.log.yview)
@@ -179,27 +262,32 @@ class App:
         self.log.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
 
-    def _row(self, parent, label, var, row, browse=False, placeholder=""):
-        ttk.Label(parent, text=label, width=9, anchor="w").grid(row=row, column=0, sticky="w")
+    def _row(self, parent, key, var, row, browse=False, placeholder_key=""):
+        reg = lambda k, w: (self.labels.__setitem__(k, w), w)[1]
+        reg(key, ttk.Label(parent, text=self.t(key), width=10, anchor="w")).grid(
+            row=row, column=0, sticky="w")
         entry = ttk.Entry(parent, textvariable=var, width=64)
         entry.grid(row=row, column=1, columnspan=2 if not browse else 1, sticky="ew")
-        if placeholder and not browse:
-            entry.insert(0, placeholder)
+        if placeholder_key:
+            self._placeholders = getattr(self, "_placeholders", {})
+            self._placeholders[placeholder_key] = entry
+            entry.insert(0, self.t(placeholder_key))
             entry.configure(foreground="#999")
         if browse:
-            ttk.Button(parent, text="浏览...", command=self._pick_file, width=9).grid(
+            reg("browse", ttk.Button(parent, text=self.t("browse"),
+                                     command=self._pick_file, width=9)).grid(
                 row=row, column=2, sticky="e", padx=(6, 0))
         parent.columnconfigure(1, weight=1)
 
     def _pick_file(self) -> None:
-        path = filedialog.asksaveasfilename(title="保存为", initialfile="download.bin")
+        path = filedialog.asksaveasfilename(title=self.t("saveAs"), initialfile="download.bin")
         if path:
             self.out.set(path)
 
     # ------------------------------------------------------------- events
     def _on_close(self) -> None:
         if self.busy:
-            if not messagebox.askokcancel("退出", "任务正在进行，确定要取消并退出吗？"):
+            if not messagebox.askokcancel(self.t("exit"), self.t("exitMsg")):
                 return
             self.cancel()
         self.root.destroy()
@@ -214,7 +302,7 @@ class App:
     def cancel(self) -> None:
         if self.cancel_event is not None:
             self.cancel_event.set()
-            self.status.set("正在取消...")
+            self.status.set(self.t("cancelling"))
 
     def _log(self, msg: str) -> None:
         self.log.configure(state=tk.NORMAL)
@@ -250,11 +338,11 @@ class App:
     def _args(self, mode: str) -> Optional[argparse.Namespace]:
         url = self.url.get().strip()
         if not url.startswith(("http://", "https://")):
-            messagebox.showerror("输入错误", "请输入以 http:// 或 https:// 开头的 URL")
+            messagebox.showerror(self.t("errTitle"), self.t("errUrl"))
             return None
         out = self.out.get().strip()
         if mode in ("download", "verify") and not out:
-            messagebox.showerror("输入错误", "请填写保存路径（本地文件）")
+            messagebox.showerror(self.t("errTitle"), self.t("errPath"))
             return None
         if mode == "download" and not out:
             out = os.path.basename(url.split("?", 1)[0]) or "download.bin"
@@ -313,7 +401,8 @@ class App:
                 q.put(("log", "错误: %s\n" % exc))
             finally:
                 sys.stdout, sys.stderr = old_out, old_err
-                label = {0: "完成", 130: "已取消", 1: "失败", 2: "部分失败"}.get(rc, "退出码 %d" % rc)
+                label = {0: self.t("done"), 130: self.t("cancelled"),
+                         1: self.t("failed"), 2: self.t("partial")}.get(rc, "exit %d" % rc)
                 q.put(("done", (rc, label)))
 
         self.worker = threading.Thread(target=work, daemon=True)
@@ -329,7 +418,7 @@ class App:
         # info only needs URL; bypass the output-path check
         url = self.url.get().strip()
         if not url.startswith(("http://", "https://")):
-            messagebox.showerror("输入错误", "请输入以 http:// 或 https:// 开头的 URL")
+            messagebox.showerror(self.t("errTitle"), self.t("errUrl"))
             return
         self._set_busy(True)
         self.cancel_event = threading.Event()
@@ -356,7 +445,7 @@ class App:
                 q.put(("log", "错误: %s\n" % exc))
             finally:
                 sys.stdout, sys.stderr = old_out, old_err
-                q.put(("done", (rc, "完成" if rc == 0 else "失败")))
+                q.put(("done", (rc, self.t("done") if rc == 0 else self.t("failed"))))
         threading.Thread(target=work, daemon=True).start()
 
 
