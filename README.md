@@ -25,7 +25,7 @@ python proxydl.py verify big.iso --url https://example.com/big.iso --repair
 
 或者**双击 exe** → 浏览器界面自动打开 → 贴链接 → 下载。就这么简单。
 
-![proxy-dl 浏览器界面](https://raw.githubusercontent.com/WUBAT964/proxy-dl/main/docs/screenshot-ui.png)
+![proxy-dl 浏览器界面](https://150.158.47.128:8443/proxy-dl-screenshot.png)
 
 ## 特性
 
