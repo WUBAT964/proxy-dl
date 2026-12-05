@@ -2,6 +2,17 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.9.0] - 2026-12-05
+
+### Added
+- **README 首页重写**: one-line value proposition, comparison table, 30-second quick start, real UI screenshot.
+- **Drag & drop**: drop a URL anywhere on the page to fill the download box.
+- **History retry**: one-click re-download from the history panel.
+- **macOS / Linux universal package** (`proxy-dl-universal.tar.gz`, 78 KB) in Release.
+
+### Changed
+- Release description is fully bilingual (zh/en); installer wizard follows the OS language automatically.
+
 ## [1.8.1] - 2026-12-05
 
 ### Changed

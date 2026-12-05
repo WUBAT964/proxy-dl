@@ -2,15 +2,30 @@
 
 [English README](README_EN.md)
 
-**在不稳定网络下，把文件可靠地拉下来。**
+# 8 GB 的 ISO 坏了几 MB？只补坏段，不重下。
 
-一个纯标准库的下载工具，提供**命令行 / 图形界面 / 独立 exe** 三种用法。针对三类真实痛点设计：
+烂网络下大文件下载的三个噩梦——**下到一半断线、代理时快时慢、下完才发现损坏**——`proxy-dl` 一次解决：
 
-- 🐢 直连被墙、必须走本地代理，且代理时快时慢
-- 🔌 下到一半断线，重来又要从头
-- 💾 大文件（ISO、镜像）下完发现损坏，却不知道坏在哪、只能整个重下
+| 场景 | 普通下载器 | proxy-dl |
+|------|-----------|----------|
+| 断线了 | 从头再来 | 从断掉的**字节位置**继续 |
+| 代理不稳 | 单连接卡死 | 多段并行 + 自动退避重试 |
+| 文件损坏 | 整个重下 8 GB | `verify --repair` **只重写坏的那几段** |
+| 没装 Python | — | 双击 exe 就能用 |
 
-`proxy-dl` 用**分段并行 + 断点续传 + HTTP Range 逐段校验修复**解决这些问题的组合拳。
+**30 秒上手**：
+
+```sh
+# 下载（自动并发、断点续传）
+python proxydl.py download https://example.com/big.iso
+
+# 下完发现坏块？只补坏的
+python proxydl.py verify big.iso --url https://example.com/big.iso --repair
+```
+
+或者**双击 exe** → 浏览器界面自动打开 → 贴链接 → 下载。就这么简单。
+
+![proxy-dl 浏览器界面](https://raw.githubusercontent.com/WUBAT964/proxy-dl/main/docs/screenshot-ui.png)
 
 ## 特性
 

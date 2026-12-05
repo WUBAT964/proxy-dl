@@ -310,7 +310,7 @@
       sha:"SHA-256",shaPh:"可选，下载后校验",options:"选项 / OPTIONS",workers:"并发数",chunk:"分段大小",
       timeout:"超时(秒)",retries:"重试次数",resume:"断点续传",repair:"修复损坏段(校验时)",
       insecure:"跳过 TLS 证书校验",download:"开始下载",verify:"校验 / 修复",info:"查看文件信息",
-      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",history:"最近下载 / HISTORY",showHide:"显示 / 隐藏",loading:"加载中…",noHistory:"暂无下载记录",notifyOpt:"完成后通知",extractOpt:"下载后解压",extractTo:"解压到",extractDirPh:"留空则解压到同目录",
+      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",history:"最近下载 / HISTORY",showHide:"显示 / 隐藏",loading:"加载中…",noHistory:"暂无下载记录",retry:"重新下载",notifyOpt:"完成后通知",extractOpt:"下载后解压",extractTo:"解压到",extractDirPh:"留空则解压到同目录",
       running:"运行中",done:"完成",failed:"失败",cancelled:"已取消",cancelling:"取消中…",
       errUrl:"请输入 http:// 或 https:// 开头的 URL",errStart:"错误",
       eta:"剩余 %s",unitB:"B",unitS:"/s",noOutput:"—"
@@ -334,7 +334,7 @@
       sha:"SHA-256",shaPh:"Optional, verified after download",options:"OPTIONS",workers:"Workers",chunk:"Segment",
       timeout:"Timeout (s)",retries:"Retries",resume:"Resume",repair:"Repair bad blocks (verify)",
       insecure:"Skip TLS verification",download:"Download",verify:"Verify / Repair",info:"File info",
-      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",history:"RECENT DOWNLOADS",showHide:"Show / Hide",loading:"Loading…",noHistory:"No downloads yet",notifyOpt:"Notify on completion",extractOpt:"Extract after download",extractTo:"Extract to",extractDirPh:"Blank = same directory",
+      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",history:"RECENT DOWNLOADS",showHide:"Show / Hide",loading:"Loading…",noHistory:"No downloads yet",retry:"Retry download",notifyOpt:"Notify on completion",extractOpt:"Extract after download",extractTo:"Extract to",extractDirPh:"Blank = same directory",
       running:"Running",done:"Done",failed:"Failed",cancelled:"Cancelled",cancelling:"Cancelling…",
       errUrl:"Please enter a URL starting with http:// or https://",errStart:"Error",
       eta:"%s left",unitB:"B",unitS:"/s",noOutput:"—"
@@ -471,11 +471,24 @@
         const nm=it.output?it.output.split(/[\\/]/).pop():it.url.split('/').pop();
         h+='<div class="fileitem"><span class="fname" title="'+escapeHtml(it.url)+'">'+escapeHtml(nm)+'</span>'
           +'<span class="fsize '+cls+'">'+(it.status==='done'?human(it.bytes):it.status)+'</span>'
-          +'<span class="fsize">'+escapeHtml(it.time||'')+'</span></div>';
+          +'<span class="fsize">'+escapeHtml(it.time||'')+'</span>'
+          +'<button class="icon-btn retry-btn" data-url="'+escapeHtml(it.url)+'" data-out="'+escapeHtml(it.output||'')+'" title="'+t('retry')+'">↻</button></div>';
       });
       box.innerHTML=h+'</div>';
     }).catch(()=>{box.innerHTML='<div class="hint err">'+t('errStart')+'</div>'});
   }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.retry-btn'); if(!b) return;
+    const d={url:b.dataset.url,output:b.dataset.out,mode:'download',workers:0,
+      chunk:'8m',timeout:60,retries:5,resume:true,repair:false,insecure:false,headers:null};
+    if(!/^https?:\/\//.test(d.url)){alert(t('errUrl'));return}
+    $('log').textContent='';busy(true);setState(t('running'),'running');resetProgress();
+    fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(r=>r.json()).then(res=>{
+        if(res.error){logLine(t('errStart')+': '+res.error);setState(t('failed'),'failed');busy(false);return}
+        job=res.job;lastLog=0;clearInterval(timer);timer=setInterval(()=>poll(null),350);
+      }).catch(e=>{logLine(t('errStart')+': '+e);setState(t('failed'),'failed');busy(false)});
+  });
   $('b-togglehist').onclick=()=>{
     const box=$('historyBox');const show=box.style.display==='none';
     box.style.display=show?'':'none';if(show)loadHistory();
@@ -602,6 +615,21 @@
     }
     busy(true);setState(t('running'),'running');next();
   }
+  // ---- drag & drop: drop a link (or a selected text) onto the page to fill URL ----
+  ['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault()}));
+  document.addEventListener('drop',e=>{
+    e.preventDefault();
+    let txt='';
+    if(e.dataTransfer){
+      txt=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')||'';
+      if(!txt && e.dataTransfer.files && e.dataTransfer.files[0]) txt=e.dataTransfer.files[0].name;
+    }
+    if(!txt) return;
+    txt=txt.split('\n')[0].trim();
+    if(!/^https?:\/\//.test(txt)) return;
+    const target=document.body.classList.contains('simple')?$('sUrl'):$('url');
+    if(target){target.value=txt; target.dispatchEvent(new Event('input'))}
+  });
   // ---- simple mode: one-click download, auto-resolve share links ----
   const SHARE_HOSTS=/pan\.baidu\.com|pan\.quark\.cn|aliyundrive\.com|alipan\.com|drive\.google\.com|docs\.google\.com|1drv\.ms|onedrive\.live\.com|dropbox\.com|mega\.nz|pcloud\.com|lanzou/i;
   $('b-simple').onclick=()=>{
