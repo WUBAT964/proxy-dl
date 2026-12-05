@@ -10,6 +10,12 @@ All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepa
 
 ### Fixed
 - Batch cloud downloads: "Save as" is now treated as a directory when multiple files are selected, so files keep their own names instead of overwriting each other
+- **Resume with a different `--chunk`** previously mis-mapped segment indices and could produce a corrupted file — state now validates chunk/version and filters malformed indices
+- **`verify --repair` on a longer local file** left stray trailing bytes while reporting OK — now truncates to remote size first
+- **Cookie leak risk** in `cookie_helper.py`: `LIKE '%domain'` also matched unrelated hosts (e.g. `evil-baidu.com`) — replaced with exact domain/parent variants
+- Extension cookie lookup by `domain` missed parent-domain cookies — now uses `getAll({url})`
+- History writes raced between concurrent jobs — added lock + atomic replace; bounded job map to prevent memory growth
+- Extension: `AbortSignal.timeout` fallback for older Chromium; full page URL as Referer; correct tab targeting for toasts
 
 ## [1.5.0] - 2026-12-05
 
