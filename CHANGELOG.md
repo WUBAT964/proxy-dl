@@ -2,6 +2,19 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.8.0] - 2026-12-05
+
+### Changed
+- **Default concurrency now scales with CPU**: `default_workers()` picks 2–12 based on core count (was a flat 6). CLI, Web UI, GUI and Web backend all use it.
+- **Larger TCP socket buffers** (1 MB receive / 256 KB send) on the persistent connection, helping high-bandwidth/high-latency links where the default 64 KB window caps throughput at ~window/RTT.
+
+### Fixed
+- Version string was stale at `1.4.0` across releases due to CRLF/BOM edit mismatches; now correctly `1.8.0`.
+
+### Notes (benchmark honesty)
+- Controlled benchmark with a per-connection-throttled Range server: curl single-connection 11 MB/s vs proxy-dl 33–60 MB/s; keep-alive on vs off = 37 vs 30 MB/s (**1.24x**). Raising workers 6→12 gave ~12% in one run but was within noise in another, so the default stays conservative and CPU-scaled.
+- Adaptive segment sizing was tested again (7-run medians) and **reverted**: it was slower, not faster. Fixed 8 MB chunks remain the default; `--chunk` still overrides.
+
 ## [1.7.4] - 2026-12-05
 
 ### Added

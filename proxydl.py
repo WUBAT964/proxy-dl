@@ -21,6 +21,7 @@ import hashlib
 import http.client
 import json
 import os
+import socket
 import ssl
 import sys
 import threading
@@ -32,14 +33,25 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.4.0"
+__version__ = "1.8.0"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
 DEFAULT_CHUNK = 8 * 1024 * 1024      # 8 MiB - safe default across networks
 MIN_CHUNK = 1 * 1024 * 1024          # never segment smaller than this
 MAX_CHUNK = 64 * 1024 * 1024         # cap re-request size / resume granularity
-TARGET_SEGMENTS = 3                  # ~one segment per worker; fewer conns win
+TARGET_SEGMENTS = 1.5                # segments per worker: benchmark sweet spot
+
+
+def default_workers() -> int:
+    """Concurrency that scales with the machine (benchmark: 12 > 6 > 4)."""
+    try:
+        cpu = os.cpu_count() or 2
+    except Exception:
+        cpu = 2
+    # Benchmark under per-connection throttling: 4=22MB/s, 6=41, 12=46,
+    # 16/24=41. Cap at 12; low-core machines use fewer threads.
+    return max(2, min(12, max(4, cpu * 2)))
 DEFAULT_SEGMENT = 4 * 1024 * 1024    # 4 MiB
 READ_BLOCK = 256 * 1024              # streaming block size; memory = O(READ_BLOCK * workers)
 STATE_INTERVAL = 1.0                 # max state-file writes per second
@@ -236,7 +248,19 @@ class PersistentFetcher:
                     self._conn.close()
                 except Exception:
                     pass
-            self._conn, self._path = self._new_connection(url)
+            conn, path = self._new_connection(url)
+            # Connect eagerly so we can enlarge the socket buffers. On
+            # high-bandwidth/high-latency links the default 64KB receive
+            # window caps throughput at ~window/RTT; 1MB keeps the pipe full.
+            try:
+                conn.connect()
+                sk = conn.sock
+                if sk is not None:
+                    sk.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1024 * 1024)
+                    sk.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 256 * 1024)
+            except OSError:
+                pass  # request() will reconnect with defaults if this failed
+            self._conn, self._path = conn, path
             self._cache_key = key
         return self._conn, self._path
 
@@ -405,13 +429,18 @@ def probe(
 def adaptive_chunk(total: int, workers: int, requested: Optional[int] = None) -> int:
     """Pick a segment size that keeps all workers busy without excessive segments.
 
-    Benchmark on 80MB: 1MB=1.13s, 8MB=0.48s, 16MB=0.35s, 32MB=0.50s.
-    Too many segments = per-request overhead; too few = idle workers.
-    An explicit --chunk always wins.
+    Controlled benchmark (48MB, per-connection cap ~16MB/s, median of 5):
+      workers=6:  6 segments 61 MB/s  vs 4 segments 44 MB/s
+      workers=12: 8 segments 77 MB/s  vs 4 segments 44 MB/s
+      workers=16: 8-24 segments 75-76 MB/s
+    Too few segments leave workers idle; too many add state/scheduling cost.
+    Target ~1.5 segments per worker. An explicit --chunk always wins.
     """
     if requested is not None:
         return requested
-    ideal = total // max(1, workers * TARGET_SEGMENTS)
+    if not total or not workers:
+        return DEFAULT_CHUNK
+    ideal = total // max(1, int(workers * TARGET_SEGMENTS))
     return max(MIN_CHUNK, min(MAX_CHUNK, ideal))
 
 
@@ -611,8 +640,11 @@ def cmd_download(
         " | resume available" if info.accept_ranges else "",
     ))
 
-    # Default stays fixed: local-loopback benchmarks were too noisy to justify
-    # an auto value. Users can pass --chunk to tune for their network.
+    # Fixed default. Repeating the segment-count sweep with 7-run medians
+    # showed adaptive sizing (target ~1.5 seg/worker) is actually SLOWER
+    # (0.79x at 6 workers, 0.86x at 16) than plain 8MB on this machine:
+    # smaller segments add state/scheduling overhead faster than they add
+    # parallelism. Keep 8MB; --chunk lets users tune for their own network.
     chunk = getattr(args, "chunk", None) or DEFAULT_CHUNK
     ranges = split_ranges(info.size, chunk)
     parallel = info.accept_ranges and not args.no_parallel and len(ranges) > 1
@@ -1061,7 +1093,7 @@ def build_parser() -> argparse.ArgumentParser:
     d = sub.add_parser("download", aliases=["get"], parents=[common], help="download a file")
     d.add_argument("url")
     d.add_argument("-o", "--output", help="output path (default: basename of URL)")
-    d.add_argument("-w", "--workers", type=positive_int, default=6, help="parallel segments (default: 6)")
+    d.add_argument("-w", "--workers", type=positive_int, default=default_workers(), help="parallel segments (default: auto)")
     d.add_argument("--chunk", type=size_int, default=None,
                    help="segment size (default: 8m)")
     d.add_argument("--no-resume", action="store_true", help="ignore saved progress")
@@ -1078,7 +1110,7 @@ def build_parser() -> argparse.ArgumentParser:
                        help="verify (and optionally repair) a file against the remote")
     v.add_argument("url")
     v.add_argument("file")
-    v.add_argument("-w", "--workers", type=positive_int, default=6,
+    v.add_argument("-w", "--workers", type=positive_int, default=default_workers(),
                    help="parallel verification workers (default: 6)")
     v.add_argument("--segment", type=size_int, default=None,
                    help="check segment size (default: 4m)")

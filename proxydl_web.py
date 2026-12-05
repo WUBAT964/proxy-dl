@@ -161,7 +161,7 @@ def run_job(jid: str, data: dict) -> None:
             args = argparse.Namespace(
                 **common,
                 output=resolve_output(data.get("output", "")),
-                workers=int(data.get("workers") or 6),
+                workers=int(data.get("workers") or proxydl.default_workers()),
                 chunk=(proxydl.size_int(str(data["chunk"]))
                        if data.get("chunk") else None),
                 no_resume=not bool(data.get("resume", True)),
@@ -177,7 +177,7 @@ def run_job(jid: str, data: dict) -> None:
             args = argparse.Namespace(
                 **common,
                 file=resolve_output(data.get("output", "")),
-                workers=int(data.get("workers") or 6),
+                workers=int(data.get("workers") or proxydl.default_workers()),
                 segment=(proxydl.size_int(str(data["segment"]))
                          if data.get("segment") else None),
                 repair=bool(data.get("repair")),

@@ -63,12 +63,12 @@ def suitable_font(size: int = 10) -> tuple:
 
 
 def default_workers() -> int:
-    """Sane concurrency: 6, capped by CPU count on small machines."""
+    """Match the CLI/Web default: scale with CPU, cap at 12."""
     try:
         cpu = os.cpu_count() or 2
     except Exception:
         cpu = 2
-    return max(2, min(6, cpu))
+    return max(2, min(12, max(4, cpu * 2)))
 
 
 I18N = {
