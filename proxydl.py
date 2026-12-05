@@ -587,11 +587,17 @@ def cmd_download(
             state.get("size") != info.size
             or state.get("url") != url
             or state.get("etag") != info.etag
+            or state.get("chunk") != chunk          # different chunk => different segment map
+            or state.get("version") != 1
         ):
             print("  existing state does not match remote; starting fresh")
             state = None
 
-    completed = set(state.get("done", [])) if state else set()
+    raw_done = state.get("done", []) if state else []
+    completed = {
+        i for i in raw_done
+        if isinstance(i, int) and 0 <= i < len(ranges)
+    }
     parent = os.path.dirname(os.path.abspath(out))
     if parent and not os.path.isdir(parent):
         os.makedirs(parent, exist_ok=True)
@@ -831,6 +837,14 @@ def cmd_verify(
     seg = getattr(args, "segment", None) or DEFAULT_SEGMENT
     ranges = split_ranges(total, seg)
     print("  checking %d segments of %s with %d workers" % (len(ranges), human(seg), workers))
+
+    # In repair mode the local file must end up EXACTLY the remote size.
+    # Truncate up front: a shorter file gets zero-filled by seeks (later
+    # repaired segment-by-segment); a longer file would otherwise keep stray
+    # trailing bytes and report a false "OK".
+    if args.repair and info.size is not None and local_size != info.size:
+        with open(args.file, "r+b") as fh:
+            fh.truncate(info.size)
 
     bad: List[Tuple[int, int, int]] = []
     repaired: List[str] = []

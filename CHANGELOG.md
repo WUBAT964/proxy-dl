@@ -2,6 +2,15 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.6.0] - 2026-12-05
+
+### Added
+- Browser extension (`extension/`, Manifest V3 for Chrome/Edge): right-click or popup to scan a drive page, auto-read the page's own cookies via `chrome.cookies` (bypasses app-bound encryption entirely), and hand downloads to the local proxy-dl service
+- Extension README with install and permission notes
+
+### Fixed
+- Batch cloud downloads: "Save as" is now treated as a directory when multiple files are selected, so files keep their own names instead of overwriting each other
+
 ## [1.5.0] - 2026-12-05
 
 ### Fixed

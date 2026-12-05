@@ -84,6 +84,16 @@ Resolved files are downloaded with the required UA / Cookie headers intact.
 - No code cracking, no rate-limit bypass, no permission escalation — server-side throttling can't be beaten by any downloader
 - OneDrive and a few others have no adapter; grab the real direct link and use normal download
 
+## Browser extension (recommended for cloud drives)
+
+`extension/` contains a Chrome/Edge Manifest V3 extension. Right-click or use the toolbar popup on a drive page to scan direct links and download them. **Cookies come from the browser itself via the extension API — no F12 copying, and no app-bound encryption problem.**
+
+```text
+chrome://extensions -> Developer mode -> Load unpacked -> select the extension folder
+```
+
+See [extension/README.md](extension/README.md).
+
 ## Three ways to use it
 
 ### 1. Standalone exe (no Python needed) ⭐

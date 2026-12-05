@@ -84,6 +84,16 @@ python netdisk.py <url> --code 1234 --cookie 'BDUSS=...' --json
 - 不破解提取码、不绕过限速、不突破账号权限——非会员限速是服务端行为，任何下载器都突破不了
 - OneDrive 等个别平台没有适配器，拿到真实直链后用普通下载即可
 
+## 浏览器扩展（推荐给网盘用户）
+
+`extension/` 里有 Chrome/Edge 通用扩展（Manifest V3）。加载后在网盘页面右键或点工具栏图标，就能扫页面直链、一键下载。**Cookie 由浏览器自己通过扩展 API 提供，不用 F12 手动复制，也绕开了新版 Chrome 的应用绑定加密。**
+
+```text
+chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 extension 目录
+```
+
+详见 [extension/README.md](extension/README.md)。
+
 ## 三种用法
 
 ### 1. 独立 exe（无需 Python）⭐

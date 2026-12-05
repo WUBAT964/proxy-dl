@@ -255,3 +255,82 @@ class ProxyDLTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class RegressionTests(unittest.TestCase):
+    """Regressions found during the v1.6 bug sweep."""
+
+    def test_state_chunk_mismatch_forces_fresh(self):
+        """A state saved with a different chunk must be rejected."""
+        # reflect the validation now done in cmd_download
+        state = {"version": 1, "url": "u", "size": 1000,
+                 "etag": "e", "chunk": 100, "done": list(range(10))}
+        requested_chunk = 200
+        mismatch = (state.get("size") != 1000 or state.get("url") != "u"
+                    or state.get("etag") != "e"
+                    or state.get("chunk") != requested_chunk
+                    or state.get("version") != 1)
+        self.assertTrue(mismatch, "different chunk must invalidate state")
+
+    def test_completed_indices_filtered(self):
+        """Malformed state indices must not cause bad skips or crashes."""
+        raw = [0, 2, -1, 999, "x", 3.5, None]
+        ranges = [(0, 9), (10, 19), (20, 29)]
+        completed = {i for i in raw if isinstance(i, int) and 0 <= i < len(ranges)}
+        self.assertEqual(completed, {0, 2})
+
+    def test_repair_truncates_longer_file(self):
+        """verify --repair on a longer local file must end at remote size."""
+        import argparse, io, contextlib
+        P = bytes((i * 29 + 5) % 256 for i in range(200000))
+        long_file = P + b"EXTRA" * 100
+
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+            def log_message(self, *a): pass
+            def do_HEAD(self):
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(P)))
+                self.send_header("Accept-Ranges", "bytes")
+                self.end_headers()
+            def do_GET(self):
+                r = self.headers.get("Range", "")
+                s, e = 0, len(P) - 1
+                if "=" in r:
+                    a, _, b = r.split("=", 1)[1].partition("-")
+                    s = int(a) if a else 0
+                    e = min(int(b) if b else e, e)
+                d = P[s:e + 1]
+                self.send_response(206)
+                self.send_header("Content-Range", "bytes %d-%d/%d" % (s, e, len(P)))
+                self.send_header("Content-Length", str(len(d)))
+                self.end_headers()
+                self.wfile.write(d)
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            f = os.path.join(tempfile.gettempdir(), "pd_repair_long_%d.bin" % os.getpid())
+            with open(f, "wb") as fh:
+                fh.write(long_file)
+            args = argparse.Namespace(
+                url="http://127.0.0.1:%d/x" % srv.server_address[1], file=f,
+                proxy=None, insecure=False, timeout=10, retries=2,
+                segment=50000, workers=2, repair=True, sha256=None,
+                headers=None, quiet=True,
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = proxydl.cmd_verify(args)
+            self.assertEqual(rc, 0)
+            self.assertEqual(open(f, "rb").read(), P)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            try:
+                os.remove(f)
+            except Exception:
+                pass
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

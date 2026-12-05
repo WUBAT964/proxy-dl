@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "proxy-dl 网盘下载助手",
+  "version": "1.0.0",
+  "description": "在网盘页面一键抓取直链与登录态 Cookie，交给本地 proxy-dl 可靠下载。",
+  "permissions": [
+    "activeTab",
+    "cookies",
+    "contextMenus",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "https://pan.baidu.com/*",
+    "https://pan.quark.cn/*",
+    "https://www.aliyundrive.com/*",
+    "https://alipan.com/*",
+    "https://drive.google.com/*",
+    "https://docs.google.com/*",
+    "https://1drv.ms/*",
+    "https://onedrive.live.com/*",
+    "https://*.sharepoint.com/*",
+    "https://www.dropbox.com/*",
+    "https://mega.nz/*",
+    "https://*.pcloud.com/*",
+    "https://*.lanzou.com/*",
+    "https://*.lanzoui.com/*",
+    "https://*.lanzoux.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pan.baidu.com/*",
+        "https://pan.quark.cn/*",
+        "https://www.aliyundrive.com/*",
+        "https://alipan.com/*",
+        "https://drive.google.com/*",
+        "https://docs.google.com/*",
+        "https://1drv.ms/*",
+        "https://onedrive.live.com/*",
+        "https://*.sharepoint.com/*",
+        "https://www.dropbox.com/*",
+        "https://mega.nz/*",
+        "https://*.pcloud.com/*",
+        "https://*.lanzou.com/*",
+        "https://*.lanzoui.com/*",
+        "https://*.lanzoux.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root{--bg:#0f1419;--panel:#1a2129;--line:#2a3644;--fg:#e6edf3;--muted:#8b98a5;--accent:#4aa8ff;--ok:#3fb950;--err:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;width:360px;background:var(--bg);color:var(--fg);font:13px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .hd b{font-size:15px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
+  .dot.on{background:var(--ok)} .dot.off{background:var(--err)}
+  .bd{padding:14px 16px}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .row label{width:58px;flex:none;color:var(--muted);font-size:12px}
+  input[type=text],input[type=number]{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);
+    border-radius:6px;color:var(--fg);padding:7px 9px;font:inherit;outline:none}
+  input:focus{border-color:var(--accent)}
+  button{font:inherit;padding:8px 14px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel);color:var(--fg);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);border-color:transparent;color:#06131f;font-weight:700;width:100%}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .list{max-height:220px;overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:7px}
+  .item{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+  .item:last-child{border-bottom:none}
+  .item:hover{background:var(--panel)}
+  .item .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hint{color:var(--muted);font-size:12px;margin:8px 0}
+  .warn{color:var(--warn)}
+  .status{font-size:12px;color:var(--muted);min-height:18px}
+</style>
+</head>
+<body>
+  <div class="hd">
+    <b>proxy-dl 下载助手</b>
+    <span><span class="dot" id="dot"></span><span id="svc">检测中…</span></span>
+  </div>
+  <div class="bd">
+    <div class="row"><label>端口</label><input type="number" id="port" value="8765"></div>
+    <div class="row"><label>保存到</label><input type="text" id="dir" placeholder="留空则用当前目录"></div>
+    <button id="scan">扫描本页下载链接</button>
+    <div class="list" id="list"></div>
+    <div class="status" id="status"></div>
+    <button class="primary" id="download" disabled>下载选中</button>
+    <div class="hint">Cookie 由扩展从浏览器会话自动获取，无需手动复制。需先启动 proxy-dl.exe。</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

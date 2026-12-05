@@ -582,7 +582,12 @@
       if(i>=picks.length){busy(false);setState(t('done'),'done');return}
       const f=picks[i++];
       logLine('\n>>> '+f.name);
-      const d=fields();d.url=f.url;d.mode='download';d.output=d.output||f.name;
+      const d=fields();d.url=f.url;d.mode='download';
+      // In batch mode "Save as" is a DIRECTORY: join it with each file's name
+      // so multiple files don't overwrite each other.
+      const base=d.output.trim();
+      const looksLikeDir=!base||/[\\/]$/.test(base)||!/\.[A-Za-z0-9]{1,8}$/.test(base);
+      d.output=base?(looksLikeDir?base.replace(/[\\/]+$/,'')+'/'+f.name:base):f.name;
       pendingHeaders=f.headers||null;
       resetProgress();
       fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})

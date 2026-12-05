@@ -108,6 +108,20 @@ def _profile_dirs(user_data: str) -> List[str]:
     return found
 
 
+def _domain_variants(domain: str) -> tuple:
+    """Host keys valid for this domain: exact, dot form, and parent domains.
+
+    Never use LIKE '%domain' - that also matches evil-domain.example.com.
+    """
+    d = domain.strip(".").lower()
+    parts = d.split(".")
+    out = [d, "." + d]
+    for i in range(1, len(parts) - 1):  # skip the TLD itself (e.g. "com")
+        parent = ".".join(parts[i:])
+        out.extend([parent, "." + parent])
+    return tuple(dict.fromkeys(out))
+
+
 def _dpapi_unprotect(data: bytes) -> bytes:
     import ctypes
     from ctypes import wintypes
@@ -207,9 +221,13 @@ def read_cookies(domain: str) -> Tuple[str, str]:
             with open(db, "rb") as src, open(tmp, "wb") as dst:
                 dst.write(src.read())
             con = sqlite3.connect(tmp)
+            # exact domain or its parent form - LIKE '%domain' would also
+            # match unrelated hosts like evil-domain
+            variants = _domain_variants(domain)
+            marks = ",".join("?" for _ in variants)
             rows = con.execute(
-                "SELECT name, value FROM moz_cookies WHERE host LIKE ?",
-                ("%" + domain,),
+                "SELECT name, value FROM moz_cookies WHERE host IN (%s)" % marks,
+                variants,
             ).fetchall()
             con.close()
             os.remove(tmp)
@@ -240,9 +258,12 @@ def read_cookies(domain: str) -> Tuple[str, str]:
                 continue
             try:
                 con = sqlite3.connect(tmp)
+                variants = _domain_variants(domain)
+                marks = ",".join("?" for _ in variants)
                 rows = con.execute(
-                    "SELECT name, encrypted_value, value FROM cookies WHERE host_key LIKE ?",
-                    ("%" + domain,),
+                    "SELECT name, encrypted_value, value FROM cookies "
+                    "WHERE host_key IN (%s)" % marks,
+                    variants,
                 ).fetchall()
                 con.close()
                 try:

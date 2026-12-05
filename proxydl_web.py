@@ -29,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JOBS: Dict[str, dict] = {}
 JOB_LOCK = threading.Lock()
 JOB_SEQ = [0]
-HISTORY_FILE = os.path.join(HERE, ".history.json") if "HERE" in globals() else None
+HISTORY_LOCK = threading.Lock()
+MAX_JOBS = 200
 
 
 def _history_path() -> str:
@@ -38,18 +39,21 @@ def _history_path() -> str:
 
 def append_history(entry: dict) -> None:
     """Keep the last 100 completed jobs in a local JSON file."""
-    try:
-        path = _history_path()
-        items = []
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as fh:
-                items = json.load(fh)
-        items.insert(0, entry)
-        del items[100:]
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(items, fh, ensure_ascii=False, indent=1)
-    except Exception:
-        pass
+    with HISTORY_LOCK:
+        try:
+            path = _history_path()
+            items = []
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as fh:
+                    items = json.load(fh)
+            items.insert(0, entry)
+            del items[100:]
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(items, fh, ensure_ascii=False, indent=1)
+            os.replace(tmp, path)
+        except Exception:
+            pass
 
 
 def read_history() -> list:
@@ -62,6 +66,10 @@ def read_history() -> list:
 
 def new_job() -> str:
     with JOB_LOCK:
+        # bound memory: keep only the most recent jobs; polling an evicted job
+        # returns 404 which the UI already handles.
+        while len(JOBS) >= MAX_JOBS:
+            JOBS.pop(next(iter(JOBS)))  # dict preserves insertion order
         JOB_SEQ[0] += 1
         jid = "job%d" % JOB_SEQ[0]
         JOBS[jid] = {
