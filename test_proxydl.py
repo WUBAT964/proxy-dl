@@ -3,6 +3,7 @@
 """Tests for proxy-dl. Run: python -m unittest -v test_proxydl"""
 import hashlib
 import http.server
+import json
 import io
 import os
 import shutil
@@ -400,6 +401,62 @@ class ExtractTests(unittest.TestCase):
         if backend is not None:
             self.assertIn(backend[0], ("7z", "rarfile", "unrar", "unrar-free", "bsdtar"))
 
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
+
+
+class CSRFLockdownTests(unittest.TestCase):
+    """Local web service must not be usable from arbitrary web pages."""
+
+    @classmethod
+    def setUpClass(cls):
+        import proxydl_web
+        cls.mod = proxydl_web
+        cls.srv = proxydl_web.ThreadingHTTPServer(("127.0.0.1", 0), proxydl_web.Handler)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = "http://127.0.0.1:%d" % cls.srv.server_address[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+
+    def call(self, path, method="GET", headers=None, body=None):
+        import urllib.request, urllib.error
+        req = urllib.request.Request(self.base + path, data=body,
+                                     headers=headers or {}, method=method)
+        try:
+            r = urllib.request.urlopen(req, timeout=5)
+            return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    def test_text_plain_post_rejected(self):
+        body = json.dumps({"url": "http://x"}).encode()
+        code = self.call("/api/start", "POST",
+                         {"Content-Type": "text/plain"}, body)
+        self.assertEqual(code, 415)
+
+    def test_evil_origin_post_rejected(self):
+        body = json.dumps({"url": "http://x"}).encode()
+        code = self.call("/api/start", "POST",
+                         {"Content-Type": "application/json",
+                          "Origin": "https://evil.example"}, body)
+        self.assertEqual(code, 403)
+
+    def test_evil_origin_get_rejected(self):
+        code = self.call("/api/history", "GET",
+                         {"Origin": "https://evil.example"})
+        self.assertEqual(code, 403)
+
+    def test_extension_origin_allowed(self):
+        body = json.dumps({"url": "http://127.0.0.1/x"}).encode()
+        code = self.call("/api/start", "POST",
+                         {"Content-Type": "application/json",
+                          "Origin": "chrome-extension://abc"}, body)
+        self.assertEqual(code, 200)
 
 
 if __name__ == "__main__":

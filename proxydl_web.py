@@ -210,6 +210,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = urlparse(self.path).path
+        # Block cross-origin reads of local data (history, health, status).
+        origin = self.headers.get("Origin")
+        if origin:
+            allowed = (
+                origin.startswith("http://127.0.0.1:") or
+                origin.startswith("http://localhost:") or
+                origin.startswith("chrome-extension://") or
+                origin.startswith("moz-extension://")
+            )
+            if not allowed:
+                self._json({"error": "cross-origin request denied"}, 403)
+                return
         if path in ("/", "/index.html"):
             try:
                 with open(os.path.join(HERE, "webui.html"), "rb") as fh:
@@ -241,6 +253,31 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+
+        # --- CSRF hardening -------------------------------------------------
+        # A browser page on any site could otherwise POST here silently
+        # (fetch with mode:'no-cors' + text/plain) and start downloads on the
+        # user's machine. Two defences:
+        #   1. require application/json -> forces a CORS preflight for cross-
+        #      origin browser requests, which we don't answer (so blocked).
+        #   2. reject cross-origin Origin headers that aren't our own UI or
+        #      the browser extension (defence in depth, also covers no-cors).
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            self._json({"error": "Content-Type must be application/json"}, 415)
+            return
+        origin = self.headers.get("Origin")
+        if origin:
+            allowed = (
+                origin.startswith("http://127.0.0.1:") or
+                origin.startswith("http://localhost:") or
+                origin.startswith("chrome-extension://") or
+                origin.startswith("moz-extension://")
+            )
+            if not allowed:
+                self._json({"error": "cross-origin request denied"}, 403)
+                return
+
         length = int(self.headers.get("Content-Length", 0))
         try:
             data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}

@@ -2,6 +2,14 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.2] - 2026-12-05
+
+### Security
+- **Fixed a CSRF vulnerability** in the local Web service: arbitrary web pages could silently submit download jobs or read the download history via `fetch(..., mode:'no-cors')`. POST now requires `Content-Type: application/json` (which forces a CORS preflight that is refused) and rejects cross-origin `Origin` headers; GET rejects cross-origin reads too. Local UI, CLI/curl and the browser extension remain allowed.
+
+### Tests
+- 4 CSRF regression tests added (21 total).
+
 ## [1.7.1] - 2026-12-05
 
 ### Added
