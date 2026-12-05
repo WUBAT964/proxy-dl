@@ -49,15 +49,16 @@ CLI: `python cookie_helper.py --list-browsers` shows detected browsers; `python 
 
 ## Cross-platform support (the honest version)
 
-| Platform | Core download | Browser UI | Cookie auto-read | RAR extract | Standalone exe |
-|---------|--------------|-----------|-----------------|------------|---------------|
-| Windows | ✅ | ✅ | ✅ (older encrypted cookies readable) | ✅ install 7-Zip/UnRAR | ✅ available |
-| macOS | ✅ | ✅ | ✅ Keychain-derived key | ⚠️ need `brew install p7zip`/unrar | ❌ none |
-| Linux | ✅ | ✅ | ✅ usually plaintext | ⚠️ need unrar/p7zip | ❌ none |
+| Platform | Core download | Browser UI | Cookie auto-read | RAR extract | Package |
+|---------|--------------|-----------|-----------------|------------|--------|
+| Windows | ✅ | ✅ | ✅ (older encrypted cookies readable) | ✅ install 7-Zip/UnRAR | ✅ setup.exe / portable zip / single-file exe |
+| macOS | ✅ | ✅ | ✅ Keychain-derived key | ⚠️ need `brew install p7zip`/unrar | ✅ universal tar.gz (needs Python 3.8+) |
+| Linux | ✅ | ✅ | ✅ usually plaintext | ⚠️ need unrar/p7zip | ✅ universal tar.gz (needs Python 3.8+) |
 
 - **The core engine and browser UI are identical on all three** — that is what "works everywhere" really covers.
-- **The standalone exe and PowerShell edition are Windows-only** (on macOS/Linux run `python proxydl_web.py` for the browser UI).
-- **macOS/Linux exe must be built yourself**: `pip install pyinstaller`, then follow the build command in this README.
+- **Windows**: Release has setup.exe (wizard follows OS language), portable zip and single-file exe — none need Python.
+- **macOS/Linux**: grab `proxy-dl-universal.tar.gz` from Release (only 77 KB), extract and run `./proxy-dl-unix.sh` for the browser UI; Python 3.8+ required.
+- **Standalone exe and PowerShell edition are Windows-only**; on macOS/Linux you can build a single file yourself with `pip install pyinstaller`.
 - The browser extension (Chrome/Edge) works on all three platforms.
 
 **Manual Cookie** (the "? How do I get a Cookie?" link in Advanced mode):

@@ -49,15 +49,16 @@
 
 ## 多系统适配（说实话）
 
-| 平台 | 核心下载 | 浏览器 UI | Cookie 自动读取 | RAR 解压 | 独立 exe |
-|------|---------|----------|----------------|---------|---------|
-| Windows | ✅ | ✅ | ✅（旧版加密可读） | ✅ 装 7-Zip/UnRAR | ✅ 有 |
-| macOS | ✅ | ✅ | ✅ Keychain 派生 | ⚠️ 需 `brew install p7zip`/unrar | ❌ 无 |
-| Linux | ✅ | ✅ | ✅ 多为明文 | ⚠️ 需装 unrar/p7zip | ❌ 无 |
+| 平台 | 核心下载 | 浏览器 UI | Cookie 自动读取 | RAR 解压 | 安装包 |
+|------|---------|----------|----------------|---------|--------|
+| Windows | ✅ | ✅ | ✅（旧版加密可读） | ✅ 装 7-Zip/UnRAR | ✅ setup.exe / 便携 zip / 单文件 exe |
+| macOS | ✅ | ✅ | ✅ Keychain 派生 | ⚠️ 需 `brew install p7zip`/unrar | ✅ 通用 tar.gz（需 Python 3.8+） |
+| Linux | ✅ | ✅ | ✅ 多为明文 | ⚠️ 需装 unrar/p7zip | ✅ 通用 tar.gz（需 Python 3.8+） |
 
 - **核心引擎和浏览器 UI 三平台完全一致**——这是"通吃"真正覆盖的部分。
-- **独立 exe 和 PowerShell 版只支持 Windows**（macOS/Linux 用 `python proxydl_web.py` 启动浏览器 UI）。
-- **macOS/Linux 的 exe 需自行打包**：`pip install pyinstaller` 后按 README 命令构建。
+- **Windows**：Release 里有 setup.exe（安装向导跟随系统语言）、便携 zip、单文件 exe，都无需 Python。
+- **macOS/Linux**：下载 Release 里的 `proxy-dl-universal.tar.gz`（仅 77 KB），解压后 `./proxy-dl-unix.sh` 启动浏览器 UI，需系统已有 Python 3.8+。
+- **独立 exe 和 PowerShell 版只支持 Windows**；macOS/Linux 若想要单文件，可自行 `pip install pyinstaller` 打包。
 - 浏览器扩展（Chrome/Edge）三平台通用。
 
 **手动获取 Cookie**（高级版网盘面板有「? 怎么获取 Cookie？」帮助）：
