@@ -23,7 +23,7 @@ A zero-dependency downloader available as **CLI / browser UI / standalone exe**.
 - ✅ **Mid-stream resume** — a dropped connection resumes from the exact byte, not the segment start
 - ✅ **Browser UI** — zero-dependency, cross-platform
 - ✅ **Standalone exe** — Windows single file, no Python required, double-click to run
-- ✅ **Zero dependencies** — Python standard library only, 3.8+, Windows / Linux / macOS
+- ✅ **Zero-dependency core** — the download engine uses only the Python standard library (3.8+), Windows / Linux / macOS. Some extras load on demand: `pycryptodome` (older Chrome cookie decryption, bundled in the exe), 7-Zip/UnRAR or `rarfile` (RAR), `zstandard` (.zst), `playwright`/`selenium` (JS rendering backend). **Missing any of them never breaks core downloading** — only that feature is unavailable, with a clear hint.
 
 ## Cloud-drive share links + access codes (new in v1.2.0)
 
@@ -43,7 +43,22 @@ Browser support:
 | Browser running (DB locked) | ⚠️ Told to close the browser fully and retry |
 | Brave / Chromium | ✅ Same as Chrome (Linux/macOS paths covered) |
 
-CLI: `python cookie_helper.py --list-browsers` shows detected browsers; `python cookie_helper.py --drive baidu --json` reads a site. Requires `pycryptodome` for encrypted cookies on Windows.
+**Key source by OS**: Windows reads the key from `Local State` via DPAPI; macOS reads the `Safe Storage` password from the login Keychain and derives the key with PBKDF2-HMAC-SHA1; Linux is usually plaintext. All three are covered; AES decryption needs `pycryptodome` on every platform.
+
+CLI: `python cookie_helper.py --list-browsers` shows detected browsers; `python cookie_helper.py --drive baidu --json` reads a site. Encrypted cookies need `pycryptodome` (`pip install pycryptodome`); the exe bundles it, so the browser UI's "Auto-read" just works.
+
+## Cross-platform support (the honest version)
+
+| Platform | Core download | Browser UI | Cookie auto-read | RAR extract | Standalone exe |
+|---------|--------------|-----------|-----------------|------------|---------------|
+| Windows | ✅ | ✅ | ✅ (older encrypted cookies readable) | ✅ install 7-Zip/UnRAR | ✅ available |
+| macOS | ✅ | ✅ | ✅ Keychain-derived key | ⚠️ need `brew install p7zip`/unrar | ❌ none |
+| Linux | ✅ | ✅ | ✅ usually plaintext | ⚠️ need unrar/p7zip | ❌ none |
+
+- **The core engine and browser UI are identical on all three** — that is what "works everywhere" really covers.
+- **The standalone exe and PowerShell edition are Windows-only** (on macOS/Linux run `python proxydl_web.py` for the browser UI).
+- **macOS/Linux exe must be built yourself**: `pip install pyinstaller`, then follow the build command in this README.
+- The browser extension (Chrome/Edge) works on all three platforms.
 
 **Manual Cookie** (the "? How do I get a Cookie?" link in Advanced mode):
 1. Sign in to the drive in Chrome / Edge

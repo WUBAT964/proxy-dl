@@ -159,6 +159,39 @@ def _aes_key(local_state_path: str) -> Optional[bytes]:
         return None
 
 
+def _mac_keychain_key(browser: str) -> Optional[bytes]:
+    """macOS: derive the Chromium cookie AES key from the Keychain password.
+
+    Chrome/Edge/Brave on macOS store a password in the login Keychain under
+    "<Browser> Safe Storage". Chromium derives the AES-128 key with
+    PBKDF2-HMAC-SHA1(password, salt=b"saltysalt", 1000, 16). The `security`
+    CLI is built into macOS, so no third-party package is needed.
+    """
+    services = {
+        "Chrome": "Chrome Safe Storage",
+        "Edge": "Microsoft Edge Safe Storage",
+        "Brave": "Brave Safe Storage",
+    }
+    service = services.get(browser)
+    if not service:
+        return None
+    try:
+        import subprocess
+        import hashlib
+        r = subprocess.run(
+            ["security", "find-generic-password", "-wa", service],
+            capture_output=True, timeout=10,
+        )
+        if r.returncode != 0:
+            return None
+        password = r.stdout.strip()
+        if not password:
+            return None
+        return hashlib.pbkdf2_hmac("sha1", password, b"saltysalt", 1000, 16)
+    except Exception:
+        return None
+
+
 def _decrypt(value: bytes, key: Optional[bytes]) -> str:
     if not value:
         return ""
@@ -241,7 +274,12 @@ def read_cookies(domain: str) -> Tuple[str, str]:
     for browser, user_data, local_state in _browser_paths():
         key = key_cache.get(browser)
         if key is None and browser not in key_cache:
-            key = _aes_key(local_state) if sys.platform == "win32" else None
+            if sys.platform == "win32":
+                key = _aes_key(local_state)
+            elif sys.platform == "darwin":
+                key = _mac_keychain_key(browser)
+            # Linux Chromium usually uses a plaintext/"peanuts" key; _decrypt
+            # handles unencrypted values without a key.
             key_cache[browser] = key
         for profile in _profile_dirs(user_data):
             db = os.path.join(profile, "Cookies")

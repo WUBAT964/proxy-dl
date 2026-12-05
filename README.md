@@ -23,7 +23,7 @@
 - ✅ **断流续读** — 传到一半掉线，从断掉的字节位置继续，不重传整段
 - ✅ **图形界面** — 浏览器 UI（零依赖、跨平台）或 tkinter 桌面 UI
 - ✅ **独立 exe** — Windows 单文件，无需安装 Python，双击即用
-- ✅ **零依赖** — 核心只用 Python 标准库，Python 3.8+，Windows / Linux / macOS 通吃
+- ✅ **核心零依赖** — 下载引擎只用 Python 标准库（3.8+），Windows / Linux / macOS 通吃。部分增强功能按需加载：`pycryptodome`（旧版 Chrome Cookie 解密，exe 已内置）、7-Zip/UnRAR 或 `rarfile`（RAR）、`zstandard`（.zst）、`playwright`/`selenium`（浏览器 JS 渲染后端）。**缺任何一个都不影响核心下载**，只是对应功能不可用并给出提示。
 
 ## 网盘分享链接 + 提取码（v1.2.0 新增）
 
@@ -43,7 +43,22 @@
 | 浏览器正在运行且锁定数据库 | ⚠️ 提示完全关闭浏览器后重试 |
 | Brave / Chromium | ✅ 同 Chrome 逻辑（Linux/macOS 路径已适配） |
 
-命令行：`python cookie_helper.py --list-browsers` 看本机识别到哪些浏览器；`python cookie_helper.py --drive baidu --json` 读取指定站点。读取需要 `pycryptodome`（`pip install pycryptodome`），仅 Windows 加密 Cookie 需要。
+**按系统的密钥来源**：Windows 从 `Local State` 取密钥经 DPAPI 解密；macOS 从系统钥匙串取 `Safe Storage` 密码，用 PBKDF2-HMAC-SHA1 派生；Linux 多为明文。三平台都已适配，AES 解密统一需要 `pycryptodome`。
+
+命令行：`python cookie_helper.py --list-browsers` 看本机识别到哪些浏览器；`python cookie_helper.py --drive baidu --json` 读取指定站点。解密加密 Cookie 需要 `pycryptodome`（`pip install pycryptodome`）；exe 已内置，浏览器 UI 点「自动读取」即可。
+
+## 多系统适配（说实话）
+
+| 平台 | 核心下载 | 浏览器 UI | Cookie 自动读取 | RAR 解压 | 独立 exe |
+|------|---------|----------|----------------|---------|---------|
+| Windows | ✅ | ✅ | ✅（旧版加密可读） | ✅ 装 7-Zip/UnRAR | ✅ 有 |
+| macOS | ✅ | ✅ | ✅ Keychain 派生 | ⚠️ 需 `brew install p7zip`/unrar | ❌ 无 |
+| Linux | ✅ | ✅ | ✅ 多为明文 | ⚠️ 需装 unrar/p7zip | ❌ 无 |
+
+- **核心引擎和浏览器 UI 三平台完全一致**——这是"通吃"真正覆盖的部分。
+- **独立 exe 和 PowerShell 版只支持 Windows**（macOS/Linux 用 `python proxydl_web.py` 启动浏览器 UI）。
+- **macOS/Linux 的 exe 需自行打包**：`pip install pyinstaller` 后按 README 命令构建。
+- 浏览器扩展（Chrome/Edge）三平台通用。
 
 **手动获取 Cookie**（高级版网盘面板有「? 怎么获取 Cookie？」帮助）：
 1. 用 Chrome / Edge 登录对应网盘网页
