@@ -26,6 +26,17 @@ import cookie_helper
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def safe_basename(name: str, fallback: str = "download.bin") -> str:
+    """Strip path components from a remote-supplied filename (zip-slip style)."""
+    if not name:
+        return fallback
+    name = str(name).replace("\\", "/").split("/")[-1].split(":")[-1]
+    name = "".join(c for c in name if ord(c) >= 32 and c not in '<>|"?*').strip()
+    return name[:200] or fallback
+
+
 JOBS: Dict[str, dict] = {}
 JOB_LOCK = threading.Lock()
 JOB_SEQ = [0]
@@ -329,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({
                     "provider": provider,
                     "files": [
-                        {"name": f.name, "url": f.url, "size": f.size,
+                        {"name": safe_basename(f.name), "url": f.url, "size": f.size,
                          "headers": f.headers}
                         for f in files
                     ],

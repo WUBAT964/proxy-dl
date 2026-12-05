@@ -132,8 +132,9 @@ def _extract_rar(path: str, dest: str) -> List[str]:
         return written
     if kind == "7z":
         # extract to a temp dir first, then validate paths and move
-        tmp = os.path.join(dest, ".rar_tmp_%d" % os.getpid())
-        os.makedirs(tmp, exist_ok=True)
+        import tempfile
+        # unique temp dir; must be on the same filesystem as dest for os.replace
+        tmp = tempfile.mkdtemp(prefix=".rar_tmp_", dir=os.path.dirname(os.path.abspath(dest)) or ".")
         try:
             cmd = [tool, "x", "-y", "-o" + tmp, path]  # type: ignore[list-item]
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)

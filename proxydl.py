@@ -555,6 +555,17 @@ def _reporter(progress: Progress, stop: threading.Event) -> None:
         stop.wait(0.2)
 
 
+def _check_proxy_support(proxy: Optional[str]) -> None:
+    """Fail early with a clear message for unsupported proxy schemes."""
+    p = proxy or os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") \
+        or os.environ.get("HTTP_PROXY") or os.environ.get("http_proxy")
+    if p and urllib.parse.urlparse(p).scheme.lower().startswith("socks"):
+        raise ProxyDLError(
+            "SOCKS 代理不受支持（标准库无 SOCKS 客户端）。请改用 HTTP 代理，"
+            "或安装 requests[socks] 后通过其他工具下载。"
+        )
+
+
 def _maybe_extract(path: str, args: argparse.Namespace) -> None:
     """Auto-extract a downloaded archive when --extract was requested."""
     if not getattr(args, "extract", False):
@@ -579,6 +590,7 @@ def cmd_download(
     cancel_event: Optional[threading.Event] = None,
 ) -> int:
     url = args.url
+    _check_proxy_support(getattr(args, "proxy", None))
     out = args.output or os.path.basename(urllib.parse.urlparse(url).path) or "download.bin"
     opener = build_opener(args.proxy, args.insecure)
     extra_headers = getattr(args, "headers", None) or None
@@ -775,6 +787,7 @@ def _download_stream(
     quiet = bool(getattr(args, "quiet", False))
     # Stream-decompress if the server actually used a content encoding.
     enc = resp.headers.get("Content-Encoding", "") if mode == "wb" else ""
+    expected_total = 0 if enc else existing + int(resp.headers.get("Content-Length", 0))
     if enc:
         try:
             import extract
@@ -820,6 +833,16 @@ def _download_stream(
     if cancel_event is not None and cancel_event.is_set():
         print("\ncancelled - progress saved, re-run to resume")
         return 130
+    # Integrity check: a server that closes early must NOT produce a silent
+    # truncated "success". Uncompressed streams have an exact expected size.
+    if expected_total:
+        actual = os.path.getsize(out)
+        if actual != expected_total:
+            raise ProxyDLError(
+                "incomplete download: got %s of %s bytes. "
+                "Re-run to resume (the partial file was kept)."
+                % (human(actual), human(expected_total))
+            )
     if args.sha256:
         digest = hasher.hexdigest() if hasher is not None else sha256_file(out)
         if digest.lower() != args.sha256.lower():
@@ -845,6 +868,7 @@ def cmd_verify(
     cancel_event: Optional[threading.Event] = None,
 ) -> int:
     """Compare a local file against the remote byte-by-byte via Range requests."""
+    _check_proxy_support(getattr(args, "proxy", None))
     opener = build_opener(args.proxy, args.insecure)
     print("probing %s" % args.url)
     info = probe(args.url, opener, args.timeout, args.retries,
@@ -877,13 +901,9 @@ def cmd_verify(
     ranges = split_ranges(total, seg)
     print("  checking %d segments of %s with %d workers" % (len(ranges), human(seg), workers))
 
-    # In repair mode the local file must end up EXACTLY the remote size.
-    # Truncate up front: a shorter file gets zero-filled by seeks (later
-    # repaired segment-by-segment); a longer file would otherwise keep stray
-    # trailing bytes and report a false "OK".
-    if args.repair and info.size is not None and local_size != info.size:
-        with open(args.file, "r+b") as fh:
-            fh.truncate(info.size)
+    # NOTE: do NOT truncate up front. If verification is cancelled or fails,
+    # an early truncate would destroy data. We only trim at the very end, on
+    # a fully successful repair.
 
     bad: List[Tuple[int, int, int]] = []
     repaired: List[str] = []
@@ -966,6 +986,14 @@ def cmd_verify(
         return 1
     if errors:
         return 2
+    # All segments verified successfully - now safe to trim any trailing bytes
+    # from a previously longer local file (never do this before verification).
+    if args.repair and info.size is not None and os.path.getsize(args.file) > info.size:
+        try:
+            with open(args.file, "r+b") as fh:
+                fh.truncate(info.size)
+        except OSError as exc:
+            print("  warning: could not trim trailing bytes: %s" % exc, file=sys.stderr)
     if repaired:
         return 0
     print("OK: all %d segments match" % len(ranges))

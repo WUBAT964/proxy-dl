@@ -2,6 +2,18 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.3] - 2026-12-05
+
+### Security / Correctness
+- **Path traversal** via remote-supplied filenames: the netdisk resolver and browser extension now strip path components from file names before using them as output paths
+- **SOCKS proxies** now fail early with a clear message instead of being silently treated as HTTP proxies (stdlib has no SOCKS client)
+- **Silent truncated downloads**: single-stream downloads now compare written bytes with `Content-Length` and raise `incomplete download` instead of reporting success with a partial file
+- **Repair data loss**: `verify --repair` no longer truncates the local file up-front (a cancelled/failed repair could destroy data); trailing bytes are trimmed only after successful verification
+- RAR temp extraction directory now uses `tempfile.mkdtemp` instead of a PID-based predictable name
+
+### Tests
+- 22 tests (added integrity regression).
+
 ## [1.7.2] - 2026-12-05
 
 ### Security

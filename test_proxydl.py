@@ -3,6 +3,7 @@
 """Tests for proxy-dl. Run: python -m unittest -v test_proxydl"""
 import hashlib
 import http.server
+import argparse
 import json
 import io
 import os
@@ -289,6 +290,40 @@ class ExtractTests(unittest.TestCase):
 
 
 
+
+class IntegrityTests(unittest.TestCase):
+    """Download integrity under a lying server."""
+
+    def test_single_stream_detects_truncated_server(self):
+        import io, contextlib
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.0"
+            def log_message(self, *a): pass
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "1000")
+                self.end_headers()
+                self.wfile.write(b"short")
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        f = tempfile.mktemp()
+        try:
+            args = argparse.Namespace(
+                url="http://127.0.0.1:%d/x" % srv.server_address[1], output=f,
+                proxy=None, insecure=False, timeout=5, retries=1,
+                chunk=8*1024*1024, workers=2, no_resume=True, no_parallel=True,
+                no_keepalive=False, sha256=None, quiet=True,
+                extract=False, extract_dir=None,
+            )
+            with self.assertRaises(proxydl.ProxyDLError):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    proxydl.cmd_download(args)
+        finally:
+            srv.shutdown(); srv.server_close()
+            if os.path.exists(f): os.remove(f)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -403,6 +438,40 @@ class ExtractTests(unittest.TestCase):
 
 
 
+
+class IntegrityTests(unittest.TestCase):
+    """Download integrity under a lying server."""
+
+    def test_single_stream_detects_truncated_server(self):
+        import io, contextlib
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.0"
+            def log_message(self, *a): pass
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "1000")
+                self.end_headers()
+                self.wfile.write(b"short")
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        f = tempfile.mktemp()
+        try:
+            args = argparse.Namespace(
+                url="http://127.0.0.1:%d/x" % srv.server_address[1], output=f,
+                proxy=None, insecure=False, timeout=5, retries=1,
+                chunk=8*1024*1024, workers=2, no_resume=True, no_parallel=True,
+                no_keepalive=False, sha256=None, quiet=True,
+                extract=False, extract_dir=None,
+            )
+            with self.assertRaises(proxydl.ProxyDLError):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    proxydl.cmd_download(args)
+        finally:
+            srv.shutdown(); srv.server_close()
+            if os.path.exists(f): os.remove(f)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -457,6 +526,40 @@ class CSRFLockdownTests(unittest.TestCase):
                          {"Content-Type": "application/json",
                           "Origin": "chrome-extension://abc"}, body)
         self.assertEqual(code, 200)
+
+
+
+class IntegrityTests(unittest.TestCase):
+    """Download integrity under a lying server."""
+
+    def test_single_stream_detects_truncated_server(self):
+        import io, contextlib
+        class H(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.0"
+            def log_message(self, *a): pass
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "1000")
+                self.end_headers()
+                self.wfile.write(b"short")
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        f = tempfile.mktemp()
+        try:
+            args = argparse.Namespace(
+                url="http://127.0.0.1:%d/x" % srv.server_address[1], output=f,
+                proxy=None, insecure=False, timeout=5, retries=1,
+                chunk=8*1024*1024, workers=2, no_resume=True, no_parallel=True,
+                no_keepalive=False, sha256=None, quiet=True,
+                extract=False, extract_dir=None,
+            )
+            with self.assertRaises(proxydl.ProxyDLError):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    proxydl.cmd_download(args)
+        finally:
+            srv.shutdown(); srv.server_close()
+            if os.path.exists(f): os.remove(f)
+
 
 
 if __name__ == "__main__":

@@ -117,6 +117,13 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // ---- start downloads via local proxy-dl service ----
+function safeName(name) {
+  // names come from page DOM - strip path components to prevent traversal
+  return String(name || 'download')
+    .replace(/\\/g, '/').split('/').pop().split(':').pop()
+    .replace(/[<>|"?*\x00-\x1f]/g, '').trim().slice(0, 200) || 'download';
+}
+
 async function startDownloads(items, pageUrl, settings, tabId) {
   const cookie = await getCookieHeader(pageUrl);
   const headers = {};
@@ -130,7 +137,7 @@ async function startDownloads(items, pageUrl, settings, tabId) {
     const payload = {
       url: item.url,
       mode: 'download',
-      output: settings.downloadDir ? settings.downloadDir + '/' + item.name : item.name,
+      output: settings.downloadDir ? settings.downloadDir + '/' + safeName(item.name) : safeName(item.name),
       workers: settings.workers,
       chunk: '8m',
       timeout: 60,
