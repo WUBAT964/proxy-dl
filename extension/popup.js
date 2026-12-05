@@ -6,6 +6,7 @@
   chrome.runtime.sendMessage({ type: 'pd-settings' }, s => {
     $('port').value = s.port || 8765;
     $('dir').value = s.downloadDir || '';
+    $('extract').checked = !!s.extract;
     checkService();
   });
 
@@ -21,6 +22,9 @@
   });
   $('dir').addEventListener('input', () => {
     chrome.storage.sync.set({ downloadDir: $('dir').value.trim() });
+  });
+  $('extract').addEventListener('change', () => {
+    chrome.storage.sync.set({ extract: $('extract').checked });
   });
 
   $('scan').onclick = () => {

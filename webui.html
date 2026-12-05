@@ -240,7 +240,9 @@
       <label><input type="checkbox" id="repair"> <span data-i18n="repair">修复损坏段(校验时)</span></label>
       <label><input type="checkbox" id="insecure"> <span data-i18n="insecure">跳过 TLS 证书校验</span></label>
       <label><input type="checkbox" id="notify" checked> <span data-i18n="notifyOpt">完成后通知</span></label>
+      <label><input type="checkbox" id="extract"> <span data-i18n="extractOpt">下载后解压</span></label>
     </div>
+    <div class="row" id="extractDirRow" style="display:none"><span class="lb" data-i18n="extractTo">解压到</span><input type="text" id="extractDir" data-ph="extractDirPh"></div>
     <div class="btns" id="directBtns">
       <button class="primary" id="b-download" data-i18n="download">开始下载</button>
       <button id="b-verify" data-i18n="verify">校验 / 修复</button>
@@ -308,7 +310,7 @@
       sha:"SHA-256",shaPh:"可选，下载后校验",options:"选项 / OPTIONS",workers:"并发数",chunk:"分段大小",
       timeout:"超时(秒)",retries:"重试次数",resume:"断点续传",repair:"修复损坏段(校验时)",
       insecure:"跳过 TLS 证书校验",download:"开始下载",verify:"校验 / 修复",info:"查看文件信息",
-      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",history:"最近下载 / HISTORY",showHide:"显示 / 隐藏",loading:"加载中…",noHistory:"暂无下载记录",notifyOpt:"完成后通知",
+      stop:"停止",ready:"就绪",progress:"进度 / PROGRESS",logs:"日志 / LOGS",clearLog:"清空",history:"最近下载 / HISTORY",showHide:"显示 / 隐藏",loading:"加载中…",noHistory:"暂无下载记录",notifyOpt:"完成后通知",extractOpt:"下载后解压",extractTo:"解压到",extractDirPh:"留空则解压到同目录",
       running:"运行中",done:"完成",failed:"失败",cancelled:"已取消",cancelling:"取消中…",
       errUrl:"请输入 http:// 或 https:// 开头的 URL",errStart:"错误",
       eta:"剩余 %s",unitB:"B",unitS:"/s",noOutput:"—"
@@ -332,7 +334,7 @@
       sha:"SHA-256",shaPh:"Optional, verified after download",options:"OPTIONS",workers:"Workers",chunk:"Segment",
       timeout:"Timeout (s)",retries:"Retries",resume:"Resume",repair:"Repair bad blocks (verify)",
       insecure:"Skip TLS verification",download:"Download",verify:"Verify / Repair",info:"File info",
-      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",history:"RECENT DOWNLOADS",showHide:"Show / Hide",loading:"Loading…",noHistory:"No downloads yet",notifyOpt:"Notify on completion",
+      stop:"Stop",ready:"Ready",progress:"PROGRESS",logs:"LOGS",clearLog:"Clear",history:"RECENT DOWNLOADS",showHide:"Show / Hide",loading:"Loading…",noHistory:"No downloads yet",notifyOpt:"Notify on completion",extractOpt:"Extract after download",extractTo:"Extract to",extractDirPh:"Blank = same directory",
       running:"Running",done:"Done",failed:"Failed",cancelled:"Cancelled",cancelling:"Cancelling…",
       errUrl:"Please enter a URL starting with http:// or https://",errStart:"Error",
       eta:"%s left",unitB:"B",unitS:"/s",noOutput:"—"
@@ -353,7 +355,7 @@
 
   // --- persist settings across reloads ---
   const SAVE_KEYS=['url','output','proxy','sha256','workers','chunk','timeout','retries',
-                   'resume','repair','insecure','notify','sUrl','sOut','code'];
+                   'resume','repair','insecure','notify','extract','extractDir','sUrl','sOut','code'];
   function saveSettings(){
     const o={};SAVE_KEYS.forEach(k=>{const e=$(k);if(e)o[k]=e.type==='checkbox'?e.checked:e.value});
     try{localStorage.setItem('proxydl-settings',JSON.stringify(o))}catch(e){}
@@ -455,6 +457,7 @@
     const span=document.createElement('span');span.className=cls;span.textContent=s+'\n';
     el.appendChild(span);el.scrollTop=el.scrollHeight;
   }
+  $('extract').onchange=()=>{$('extractDirRow').style.display=$('extract').checked?'':'none'};
   $('b-clearlog').onclick=()=>{$('log').textContent=''};
 
   // --- history panel ---
@@ -510,7 +513,8 @@
       workers:+$('workers').value||6, chunk:$('chunk').value,
       timeout:+$('timeout').value||60, retries:+$('retries').value|0,
       resume:$('resume').checked, repair:$('repair').checked,
-      insecure:$('insecure').checked, headers:pendingHeaders
+      insecure:$('insecure').checked, headers:pendingHeaders,
+      extract:$('extract').checked, extractDir:$('extractDir').value.trim()
     };
   }
 

@@ -10,6 +10,7 @@ async function getSettings() {
     downloadDir: '',
     workers: 6,
     autoStart: true,
+    extract: false,
   });
   return s;
 }
@@ -136,6 +137,7 @@ async function startDownloads(items, pageUrl, settings, tabId) {
       retries: 5,
       resume: true,
       headers,
+      extract: !!settings.extract,
     };
     try {
       await fetch(apiBase(settings.port) + '/api/start', {

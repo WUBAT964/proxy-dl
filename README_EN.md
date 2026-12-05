@@ -94,6 +94,15 @@ chrome://extensions -> Developer mode -> Load unpacked -> select the extension f
 
 See [extension/README.md](extension/README.md).
 
+## Compressed downloads & auto-extraction (v1.7.0)
+
+- **Extract after download**: `python proxydl.py download <url> --extract` supports zip / tar / tar.gz / tgz / tar.bz2 / tar.xz / gz / bz2 / xz (zst needs `pip install zstandard`). `--extract-dir` picks the destination. Same toggle exists in the Web UI and browser extension.
+- **Streaming decompression**: when the server sends `Content-Encoding: gzip/deflate/br`, decode on the fly while writing.
+
+**Why not "compressed parallel chunks"**: HTTP Range applies to compressed bytes; decompressing individual chunks fails (gzip streams aren't seekable). The correct approach — implemented here — is to download archive segments in parallel, assemble, then extract once.
+
+Security: path traversal (zip-slip) and absolute paths are rejected; symlinks/devices are skipped.
+
 ## Three ways to use it
 
 ### 1. Standalone exe (no Python needed) ⭐

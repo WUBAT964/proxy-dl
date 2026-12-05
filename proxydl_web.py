@@ -139,6 +139,8 @@ def run_job(jid: str, data: dict) -> None:
                 no_parallel=False,
                 sha256=data.get("sha256") or None,
                 headers=data.get("headers") or None,
+                extract=bool(data.get("extract")),
+                extract_dir=data.get("extractDir") or None,
                 quiet=True,  # progress goes to the UI, not the log buffer
             )
             func = proxydl.cmd_download

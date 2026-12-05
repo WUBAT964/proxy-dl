@@ -253,6 +253,29 @@ class ProxyDLTests(unittest.TestCase):
             srv.server_close()
 
 
+class ExtractTests(unittest.TestCase):
+    """Auto-extraction and archive safety."""
+
+    def test_zip_extract_and_zipslip(self):
+        import extract, zipfile
+        d = tempfile.mkdtemp()
+        try:
+            zp = os.path.join(d, "a.zip")
+            with zipfile.ZipFile(zp, "w") as z:
+                z.writestr("ok.txt", "hello")
+                z.writestr("../../escape.txt", "bad")
+            with self.assertRaises(extract.ExtractError):
+                extract.extract(zp, os.path.join(d, "out"), keep=True)
+            # safe archive
+            zp2 = os.path.join(d, "ok.zip")
+            with zipfile.ZipFile(zp2, "w") as z:
+                z.writestr("ok.txt", "hello")
+            out = extract.extract(zp2, os.path.join(d, "out2"), keep=True)
+            self.assertEqual(open(out[0]).read(), "hello")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -330,6 +353,29 @@ class RegressionTests(unittest.TestCase):
                 os.remove(f)
             except Exception:
                 pass
+
+
+class ExtractTests(unittest.TestCase):
+    """Auto-extraction and archive safety."""
+
+    def test_zip_extract_and_zipslip(self):
+        import extract, zipfile
+        d = tempfile.mkdtemp()
+        try:
+            zp = os.path.join(d, "a.zip")
+            with zipfile.ZipFile(zp, "w") as z:
+                z.writestr("ok.txt", "hello")
+                z.writestr("../../escape.txt", "bad")
+            with self.assertRaises(extract.ExtractError):
+                extract.extract(zp, os.path.join(d, "out"), keep=True)
+            # safe archive
+            zp2 = os.path.join(d, "ok.zip")
+            with zipfile.ZipFile(zp2, "w") as z:
+                z.writestr("ok.txt", "hello")
+            out = extract.extract(zp2, os.path.join(d, "out2"), keep=True)
+            self.assertEqual(open(out[0]).read(), "hello")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
 
 if __name__ == "__main__":

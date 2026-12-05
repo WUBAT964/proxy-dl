@@ -555,6 +555,24 @@ def _reporter(progress: Progress, stop: threading.Event) -> None:
         stop.wait(0.2)
 
 
+def _maybe_extract(path: str, args: argparse.Namespace) -> None:
+    """Auto-extract a downloaded archive when --extract was requested."""
+    if not getattr(args, "extract", False):
+        return
+    try:
+        import extract
+        if not extract.is_archive(path):
+            print("  --extract given but file is not a recognised archive; skipped")
+            return
+        dest = getattr(args, "extract_dir", None) or None
+        written = extract.extract(path, dest, keep=True)
+        print("  extracted %d file(s) to %s" % (
+            len(written), dest or (os.path.dirname(os.path.abspath(path)) or ".")
+        ))
+    except Exception as exc:
+        print("  extraction failed: %s" % exc, file=sys.stderr)
+
+
 def cmd_download(
     args: argparse.Namespace,
     on_update=None,
@@ -727,6 +745,7 @@ def cmd_download(
         print("  SHA-256 OK (streamed)" if hasher is not None and hash_next[0] == len(ranges)
               else "  SHA-256 OK")
 
+    _maybe_extract(out, args)
     clear_state(out)
     print("done: %s (%s)" % (out, human(info.size)))
     return 0
@@ -748,12 +767,31 @@ def _download_stream(
     headers = {"Range": "bytes=%d-" % existing} if mode == "ab" else {}
     if args.sha256 and existing:
         headers["User-Agent"] = USER_AGENT
+    # Ask the server for compressed transfer on a fresh single-stream download.
+    # Range requests cannot use this: decompression changes byte offsets.
+    if mode == "wb" and not getattr(args, "no_content_encoding", False):
+        headers["Accept-Encoding"] = "gzip, deflate"
     resp = http_open(opener, request(url, headers), args.timeout, args.retries, "download")
     quiet = bool(getattr(args, "quiet", False))
-    with resp, open(out, mode) as fh:
+    # Stream-decompress if the server actually used a content encoding.
+    enc = resp.headers.get("Content-Encoding", "") if mode == "wb" else ""
+    if enc:
+        try:
+            import extract
+            stream = extract.stream_decompress(resp, enc)
+        except Exception as exc:
+            print("  content-decompress unavailable: %s" % exc, file=sys.stderr)
+            stream = resp
+    else:
+        stream = resp
+    with stream, open(out, mode) as fh:
         if mode == "ab" and resp.status != 206:
             raise ProxyDLError("server cannot resume; use --no-resume")
-        total = existing + int(resp.headers.get("Content-Length", 0))
+        # With Content-Encoding, Content-Length is the COMPRESSED size, not
+        # the bytes we'll write. Show a byte counter instead of a bogus %.
+        total = 0 if enc else existing + int(resp.headers.get("Content-Length", 0))
+        if enc:
+            print("  stream-decompress: %s" % enc)
         progress = Progress(total, listener=on_update, quiet=quiet)
         progress.reset(existing)
         progress.render(force=True)
@@ -765,7 +803,7 @@ def _download_stream(
         while True:
             if cancel_event is not None and cancel_event.is_set():
                 raise _Cancelled()
-            block = resp.read(READ_BLOCK)
+            block = stream.read(READ_BLOCK)
             if not block:
                 break
             fh.write(block)
@@ -787,8 +825,9 @@ def _download_stream(
         if digest.lower() != args.sha256.lower():
             raise ProxyDLError("SHA-256 mismatch: got %s, expected %s" % (digest, args.sha256))
         print("  SHA-256 OK")
+    _maybe_extract(out, args)
     clear_state(out)
-    print("done: %s (%s)" % (out, human(total)))
+    print("done: %s (%s)" % (out, human(total if total else os.path.getsize(out))))
     return 0
 
 
@@ -995,6 +1034,9 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--no-keepalive", action="store_true",
                    help="disable HTTP connection reuse (for servers that break on keep-alive)")
     d.add_argument("--sha256", help="expected SHA-256 checksum")
+    d.add_argument("--extract", action="store_true",
+                   help="auto-extract the downloaded archive (zip/tar/gz/bz2/xz)")
+    d.add_argument("--extract-dir", help="directory to extract into (default: alongside the file)")
     d.set_defaults(func=cmd_download)
 
     v = sub.add_parser("verify", aliases=["check"], parents=[common],

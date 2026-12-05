@@ -94,6 +94,15 @@ chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → �
 
 详见 [extension/README.md](extension/README.md)。
 
+## 压缩下载与自动解压（v1.7.0）
+
+- **下载后自动解压**：`python proxydl.py download <url> --extract`，支持 zip / tar / tar.gz / tgz / tar.bz2 / tar.xz / gz / bz2 / xz（zst 需 `pip install zstandard`）。`--extract-dir` 指定解压目录，默认同目录。Web UI 和浏览器扩展里也有「下载后解压」勾选框。
+- **流式解压**：服务器用 `Content-Encoding: gzip/deflate/br` 传输时，边下边解压写出，省内存。
+
+**为什么不做"分片压缩并行下载"**：HTTP Range 作用在压缩后的字节上，单独解压每个分片会失败（gzip 流无法随机访问）。正确做法是先并发下载压缩包各段、合并、再整体解压——本工具就是这样。
+
+安全：解压时拒绝路径穿越（zip-slip）和绝对路径，跳过符号链接/设备文件。
+
 ## 三种用法
 
 ### 1. 独立 exe（无需 Python）⭐

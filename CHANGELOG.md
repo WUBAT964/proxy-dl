@@ -2,6 +2,17 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.0] - 2026-12-05
+
+### Added
+- Auto-extraction (`--extract`, `--extract-dir`) for zip / tar / tar.gz / tgz / tar.bz2 / tar.xz / gz / bz2 / xz / zst, with zip-slip / absolute-path protection (`extract.py`)
+- Streaming Content-Encoding decompression (gzip / deflate / br) during single-stream downloads; progress shows a byte counter since compressed size != decoded size
+- Web UI and extension: "Extract after download" option
+
+### Notes
+- Range requests cannot be combined with Content-Encoding (decompression changes byte offsets), so segmented downloads don't request compressed transfer
+- Archive files themselves are downloaded in parallel segments and extracted after assembly — that is the safe way to combine compression with parallel download
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
