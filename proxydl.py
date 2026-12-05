@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """proxy-dl - reliable downloader for unreliable networks.
 
-Pure stdlib, Python 3.8+. Architecture since 1.9.1:
+Pure stdlib, Python 3.8+. Architecture since 1.9.2:
   pdl_core      - constants, HTTP connection reuse, probing, ranges
   pdl_state     - atomic resume-state persistence
   pdl_progress  - progress reporting (EMA speed, UI callback)
@@ -32,7 +32,7 @@ from pdl_transfer import (
 )
 from pdl_verify import sha256_file, cmd_verify, cmd_info
 
-__version__ = "1.9.1"
+__version__ = "1.9.2"
 
 def positive_int(value: str) -> int:
     try:

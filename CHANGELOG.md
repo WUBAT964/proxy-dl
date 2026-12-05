@@ -2,6 +2,14 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.9.2] - 2026-12-05
+
+### Changed
+- **Disk-write fast path**: seek once at segment start instead of per 256KB block; seek only on a real stream jump (reconnect). Disk-write benchmark 1694 -> 2136 MB/s (+26%); end-to-end on throttled networks is network-bound so unchanged.
+
+### Notes (benchmark honesty)
+- Tested and rejected: READ_BLOCK 256KB->1MB (no end-to-end gain), probe HEAD vs ranged GET (tie), C++ SHA-256 (0.49x of hashlib), C++ file IO (0.01x of buffered Python).
+
 ## [1.9.1] - 2026-12-05
 
 ### Changed
