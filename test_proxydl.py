@@ -276,6 +276,18 @@ class ExtractTests(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+    def test_rar_backend_detect(self):
+        import extract
+        self.assertEqual(extract.archive_kind("x.rar"), "rar")
+        self.assertTrue(extract.is_archive("x.rar"))
+        backend = extract._find_rar_backend()
+        # At least one backend should be present on a normal machine, or None
+        # with a clear error path - both are acceptable states.
+        if backend is not None:
+            self.assertIn(backend[0], ("7z", "rarfile", "unrar", "unrar-free", "bsdtar"))
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 
@@ -376,6 +388,18 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(open(out[0]).read(), "hello")
         finally:
             shutil.rmtree(d, ignore_errors=True)
+
+
+    def test_rar_backend_detect(self):
+        import extract
+        self.assertEqual(extract.archive_kind("x.rar"), "rar")
+        self.assertTrue(extract.is_archive("x.rar"))
+        backend = extract._find_rar_backend()
+        # At least one backend should be present on a normal machine, or None
+        # with a clear error path - both are acceptable states.
+        if backend is not None:
+            self.assertIn(backend[0], ("7z", "rarfile", "unrar", "unrar-free", "bsdtar"))
+
 
 
 if __name__ == "__main__":

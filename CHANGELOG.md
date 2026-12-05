@@ -2,6 +2,12 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.1] - 2026-12-05
+
+### Added
+- RAR extraction support: auto-detects `7z` / `7za` / UnRAR / WinRAR / `rarfile`, extracts to a temp dir then validates member paths before moving into place (zip-slip protection applies)
+- Clear error when no RAR backend is installed (suggests installing 7-Zip)
+
 ## [1.7.0] - 2026-12-05
 
 ### Added

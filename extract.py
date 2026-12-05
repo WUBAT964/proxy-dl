@@ -27,7 +27,7 @@ class ExtractError(Exception):
 
 ARCHIVE_EXTS = (
     ".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2",
-    ".tar.xz", ".txz", ".gz", ".bz2", ".xz", ".zst",
+    ".tar.xz", ".txz", ".gz", ".bz2", ".xz", ".zst", ".rar",
 )
 
 
@@ -64,7 +64,101 @@ def archive_kind(path: str) -> str:
         return "xz"
     if low.endswith(".zst"):
         return "zst"
+    if low.endswith(".rar"):
+        return "rar"
     return ""
+
+
+def _find_rar_backend() -> Optional[tuple]:
+    """Find an available RAR extractor: rarfile+unrar, 7z, or unrar binary."""
+    import shutil
+    # 7-Zip first: it handles RAR3/RAR5 natively and is the most common on
+    # Windows. rarfile alone needs an unrar binary backend, so it's a fallback.
+    p = shutil.which("7z") or shutil.which("7za") or shutil.which("7zr")
+    if p:
+        return ("7z", p)
+    for candidate in (
+        r"C:\Program Files\7-Zip\7z.exe",
+        r"C:\Program Files (x86)\7-Zip\7z.exe",
+    ):
+        if os.path.exists(candidate):
+            return ("7z", candidate)
+    for name in ("unrar", "unrar-free", "bsdtar"):
+        p = shutil.which(name)
+        if p:
+            return (name, p)
+    for candidate in (
+        r"C:\Program Files\WinRAR\UnRAR.exe",
+        r"C:\Program Files\WinRAR\WinRAR.exe",
+    ):
+        if os.path.exists(candidate):
+            return ("unrar", candidate)
+    # rarfile module still needs an unrar/bsdtar backend, but list it so the
+    # error message can hint at installing one.
+    try:
+        import rarfile  # type: ignore
+        return ("rarfile", rarfile)
+    except Exception:
+        pass
+    return None
+
+
+def _extract_rar(path: str, dest: str) -> List[str]:
+    """Extract a RAR archive with whatever backend is available."""
+    import shutil
+    import subprocess
+    backend = _find_rar_backend()
+    if backend is None:
+        raise ExtractError(
+            "解压 RAR 需要外部工具。请安装 7-Zip（https://www.7-zip.org/）"
+            "或 pip install rarfile + unrar，然后重试。"
+        )
+    kind, tool = backend
+    written: List[str] = []
+    if kind == "rarfile":
+        with tool.RarFile(path) as rf:  # type: ignore[union-attr]
+            for info in rf.infolist():
+                if info.isdir():
+                    continue
+                target = _safe_target(dest, info.filename)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with rf.open(info) as src, open(target, "wb") as dst:
+                    while True:
+                        chunk = src.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        dst.write(chunk)
+                written.append(target)
+        return written
+    if kind == "7z":
+        # extract to a temp dir first, then validate paths and move
+        tmp = os.path.join(dest, ".rar_tmp_%d" % os.getpid())
+        os.makedirs(tmp, exist_ok=True)
+        try:
+            cmd = [tool, "x", "-y", "-o" + tmp, path]  # type: ignore[list-item]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+            if res.returncode != 0:
+                raise ExtractError("7z 解压失败: %s" % (res.stderr or res.stdout)[:200])
+            for root, dirs, files in os.walk(tmp):
+                for f in files:
+                    src = os.path.join(root, f)
+                    rel = os.path.relpath(src, tmp)
+                    target = _safe_target(dest, rel)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    os.replace(src, target)
+                    written.append(target)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        return written
+    # unrar / unrar-free / bsdtar
+    cmd = [tool, "x", "-y", path, dest + os.sep]  # type: ignore[list-item]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    if res.returncode != 0:
+        raise ExtractError("unrar 解压失败: %s" % (res.stderr or res.stdout)[:200])
+    for root, dirs, files in os.walk(dest):
+        for f in files:
+            written.append(os.path.join(root, f))
+    return written
 
 
 def extract(path: str, dest: Optional[str] = None, keep: bool = False) -> List[str]:
@@ -82,7 +176,11 @@ def extract(path: str, dest: Optional[str] = None, keep: bool = False) -> List[s
     os.makedirs(dest, exist_ok=True)
     written: List[str] = []
 
-    if kind == "zip":
+    if kind == "rar":
+        import shutil
+        import subprocess
+        written.extend(_extract_rar(path, dest))
+    elif kind == "zip":
         with zipfile.ZipFile(path) as zf:
             for info in zf.infolist():
                 if info.is_dir():
