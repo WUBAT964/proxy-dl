@@ -228,7 +228,7 @@
   <div class="card advanced-only">
     <h2 data-i18n="options">选项 / Options</h2>
     <div class="grid">
-      <div class="row"><span class="lb" data-i18n="workers">并发数</span><input type="number" id="workers" value="12" min="1" max="64"></div>
+      <div class="row"><span class="lb" data-i18n="workers">并发数</span><input type="number" id="workers" value="" min="0" max="256" placeholder="auto"></div>
       <div class="row"><span class="lb" data-i18n="chunk">分段大小</span><select id="chunk">
         <option>1m</option><option>4m</option><option selected>8m</option>
         <option>16m</option><option>32m</option></select></div>
@@ -510,7 +510,7 @@
     return {
       url:$('url').value.trim(), output:$('output').value.trim(),
       proxy:$('proxy').value.trim(), sha256:$('sha256').value.trim(),
-      workers:+$('workers').value||6, chunk:$('chunk').value,
+      workers:+$('workers').value||0, chunk:$('chunk').value,
       timeout:+$('timeout').value||60, retries:+$('retries').value|0,
       resume:$('resume').checked, repair:$('repair').checked,
       insecure:$('insecure').checked, headers:pendingHeaders,
@@ -617,7 +617,7 @@
           job=res.job;lastLog=0;setState(t('running'),'running');clearInterval(timer);timer=setInterval(()=>poll(null),350);
         }).catch(e=>{logLine(t('errStart')+': '+e);setState(t('failed'),'failed');busy(false)});
     };
-    const direct={url:url,output:out,proxy:'',sha256:'',workers:6,chunk:'8m',timeout:60,
+    const direct={url:url,output:out,proxy:'',sha256:'',workers:0,chunk:'8m',timeout:60,
       retries:5,resume:true,repair:false,insecure:false,headers:null,mode:'download'};
     if(SHARE_HOSTS.test(url)){
       fetch('/api/netdisk/resolve',{method:'POST',headers:{'Content-Type':'application/json'},

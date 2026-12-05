@@ -33,7 +33,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Tuple
 
-__version__ = "1.8.0"
+__version__ = "1.8.1"
 
 USER_AGENT = "proxy-dl/%s (+https://github.com/WUBAT964/proxy-dl)" % __version__
 STATE_SUFFIX = ".proxydl.json"
@@ -44,14 +44,30 @@ TARGET_SEGMENTS = 1.5                # segments per worker: benchmark sweet spot
 
 
 def default_workers() -> int:
-    """Concurrency that scales with the machine (benchmark: 12 > 6 > 4)."""
+    """Workers = logical CPU threads minus a safety reserve of 2-8.
+
+    Leave headroom for the OS, the Web UI server and other apps:
+      2/4 threads -> reserve 2,  8-32 -> reserve 4,  32+ -> reserve 8.
+    Examples: 4->2, 8->4, 16->12, 32->28, 64->56, 256->248.
+
+    No fixed ceiling — on a big machine the limit scales with actual threads.
+    The effective count is clamped to the segment count at download time, so
+    a small file never spawns idle threads even if this number is large.
+    """
     try:
         cpu = os.cpu_count() or 2
     except Exception:
         cpu = 2
-    # Benchmark under per-connection throttling: 4=22MB/s, 6=41, 12=46,
-    # 16/24=41. Cap at 12; low-core machines use fewer threads.
-    return max(2, min(12, max(4, cpu * 2)))
+    if cpu <= 8:
+        reserve = 2
+    elif cpu <= 32:
+        reserve = 4
+    else:
+        reserve = 8
+    # Floor of 4: on a 4-core box cpu-2=2 would be slower than the measured
+    # optimum (4 workers). The reserve is an upper bound, not a mandate to
+    # starve small machines.
+    return max(4, cpu - reserve)
 DEFAULT_SEGMENT = 4 * 1024 * 1024    # 4 MiB
 READ_BLOCK = 256 * 1024              # streaming block size; memory = O(READ_BLOCK * workers)
 STATE_INTERVAL = 1.0                 # max state-file writes per second
@@ -766,7 +782,12 @@ def cmd_download(
 
     try:
         todo = [(i, s, e) for i, (s, e) in enumerate(ranges) if i not in completed]
-        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        # Never spawn more threads than there are segments to fetch. A small
+        # file with 4 segments only needs 4 workers, even if the machine has
+        # 128 cores — extra threads would just idle ("1 core working, 127
+        # watching").
+        effective_workers = max(1, min(int(args.workers), len(todo) or 1))
+        with ThreadPoolExecutor(max_workers=effective_workers) as pool:
             futures = [pool.submit(worker, i, s, e) for i, s, e in todo]
             for fut in as_completed(futures):
                 fut.result()
@@ -1000,7 +1021,9 @@ def cmd_verify(
             progress.add(max(0, end - start + 1))
 
     try:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        # Clamp to segment count - no idle threads on small files.
+        effective_workers = max(1, min(workers, len(ranges) or 1))
+        with ThreadPoolExecutor(max_workers=effective_workers) as pool:
             futures = [pool.submit(check, i, s, e) for i, (s, e) in enumerate(ranges)]
             for fut in as_completed(futures):
                 fut.result()

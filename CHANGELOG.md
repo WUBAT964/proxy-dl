@@ -2,6 +2,11 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.8.1] - 2026-12-05
+
+### Changed
+- **Worker default is now CPU-thread-aware with no fixed ceiling**: `default_workers()` = logical threads minus a reserve of 2 (≤8 threads), 4 (≤32), or 8 (>32), with a floor of 4. A 256-thread machine now uses 248 workers instead of the old hard-capped 12. Actual threads are still clamped to the segment count, so no idle workers on small files. GUI reuses the core function instead of a divergent copy.
+
 ## [1.8.0] - 2026-12-05
 
 ### Changed
