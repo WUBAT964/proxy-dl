@@ -43,6 +43,44 @@ JOB_SEQ = [0]
 HISTORY_LOCK = threading.Lock()
 MAX_JOBS = 200
 
+# --- queue scheduling ----------------------------------------------------
+# Cap concurrent downloads so a burst from the browser extension doesn't
+# spawn dozens of threads. Waiting jobs sit in "queued" state.
+QUEUE_LOCK = threading.Semaphore(4)   # max simultaneous jobs; set via /api/config
+QUEUE_SLOTS = [4]
+QUEUE_STATE: Dict[str, str] = {}       # jid -> queued|running
+
+# Global bandwidth cap (bytes/sec, 0 = unlimited). Enforced by a token
+# bucket shared by all jobs so the extension's "speed limit" applies globally.
+class _RateLimiter:
+    def __init__(self):
+        self.rate = 0            # bytes/s, 0 = unlimited
+        self._tokens = 0.0
+        self._lock = threading.Lock()
+        self._last = time.time()
+
+    def set(self, rate: int) -> None:
+        with self._lock:
+            self.rate = max(0, int(rate))
+            self._last = time.time()
+
+    def consume(self, n: int) -> None:
+        if not self.rate:
+            return
+        while True:
+            with self._lock:
+                now = time.time()
+                self._tokens = min(self.rate, self._tokens + (now - self._last) * self.rate)
+                self._last = now
+                if self._tokens >= n:
+                    self._tokens -= n
+                    return
+                wait = (n - self._tokens) / self.rate
+            time.sleep(min(wait, 0.5))
+
+
+RATE = _RateLimiter()
+
 
 def _history_path() -> str:
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".history.json")
@@ -142,7 +180,13 @@ def run_job(jid: str, data: dict) -> None:
     if job is None:
         return
     mode = data.get("mode", "download")
+    # Queue gate: wait for a free slot before actually starting the transfer.
+    QUEUE_STATE[jid] = "queued"
+    QUEUE_LOCK.acquire()
     try:
+        if job.get("cancel") is not None and job["cancel"].is_set():
+            return  # cancelled while waiting in the queue
+        QUEUE_STATE[jid] = "running"
         common = dict(
             url=data.get("url", "").strip(),
             proxy=data.get("proxy") or None,
@@ -151,7 +195,15 @@ def run_job(jid: str, data: dict) -> None:
             retries=int(data.get("retries") or 5),
         )
 
+        _last_done = [0]
+
         def on_update(done, total, speed):
+            # Global rate limit: consume tokens for newly completed bytes.
+            if RATE.rate:
+                delta = max(0, done - _last_done[0])
+                _last_done[0] = done
+                if delta:
+                    RATE.consume(delta)
             with JOB_LOCK:
                 job["done"] = done
                 job["total"] = total
@@ -218,6 +270,9 @@ def run_job(jid: str, data: dict) -> None:
         with JOB_LOCK:
             job["rc"] = 1
             job["status"] = "failed"
+    finally:
+        QUEUE_STATE.pop(jid, None)
+        QUEUE_LOCK.release()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -268,13 +323,18 @@ class Handler(BaseHTTPRequestHandler):
                 return
             with JOB_LOCK:
                 self._json({
-                    "status": job["status"], "done": job["done"],
+                    "status": QUEUE_STATE.get(jid, job["status"]),
+                    "done": job["done"],
                     "total": job["total"], "speed": job["speed"],
                     "rc": job["rc"], "logs": job["logs"][-200:],
                 })
             return
         if path == "/api/health":
-            self._json({"ok": True, "version": proxydl.__version__})
+            self._json({"ok": True, "version": proxydl.__version__,
+                        "rate": RATE.rate, "slots": QUEUE_SLOTS[0]})
+            return
+        if path == "/api/config":
+            self._json({"rate": RATE.rate, "slots": QUEUE_SLOTS[0]})
             return
         if path == "/api/history":
             self._json(read_history())
@@ -321,6 +381,40 @@ class Handler(BaseHTTPRequestHandler):
             jid = new_job()
             threading.Thread(target=run_job, args=(jid, data), daemon=True).start()
             self._json({"job": jid})
+            return
+        if path == "/api/queue/batch":
+            # Browser extension can submit many links at once; each becomes a
+            # queued job and the semaphore paces them.
+            items = data.get("items") if isinstance(data.get("items"), list) else []
+            jobs = []
+            for item in items[:100]:
+                if not isinstance(item, dict):
+                    continue
+                u = str(item.get("url", ""))
+                if not u.startswith(("http://", "https://")):
+                    continue
+                payload = dict(data)
+                payload.pop("items", None)
+                payload.update(item)
+                jid = new_job()
+                threading.Thread(target=run_job, args=(jid, payload), daemon=True).start()
+                jobs.append(jid)
+            self._json({"jobs": jobs, "count": len(jobs)})
+            return
+        if path == "/api/config":
+            # rate in bytes/sec (0 = unlimited); slots 1-16.
+            if "rate" in data:
+                RATE.set(int(data.get("rate") or 0))
+            if "slots" in data:
+                slots = max(1, min(16, int(data.get("slots") or 4)))
+                # Adjust the shared semaphore capacity in place.
+                delta = slots - QUEUE_SLOTS[0]
+                if delta > 0:
+                    for _ in range(delta): QUEUE_LOCK.release()
+                elif delta < 0:
+                    for _ in range(-delta): QUEUE_LOCK.acquire(blocking=False)
+                QUEUE_SLOTS[0] = slots
+            self._json({"ok": True, "rate": RATE.rate, "slots": QUEUE_SLOTS[0]})
             return
         if path == "/api/cookie/auto":
             domain = (data.get("domain") or "").strip()

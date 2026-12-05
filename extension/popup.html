@@ -29,6 +29,13 @@
   .hint{color:var(--muted);font-size:12px;margin:8px 0}
   .warn{color:var(--warn)}
   .status{font-size:12px;color:var(--muted);min-height:18px}
+  .tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;border:none;border-radius:0;background:transparent;color:var(--muted);padding:8px 4px;border-bottom:2px solid transparent}
+  .tabs button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+  .pane{display:none} .pane.active{display:block}
+  .toggle{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .toggle label{color:var(--fg);font-size:12px}
+  .toggle small{display:block;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -37,6 +44,11 @@
     <span><span class="dot" id="dot"></span><span id="svc">检测中…</span></span>
   </div>
   <div class="bd">
+    <div class="tabs">
+      <button id="tab-basic" class="active">下载</button>
+      <button id="tab-idm">IDM 增强</button>
+    </div>
+    <div id="pane-basic" class="pane active">
     <div class="row"><label>端口</label><input type="number" id="port" value="8765"></div>
     <div class="row"><label>保存到</label><input type="text" id="dir" placeholder="留空则用当前目录"></div>
     <div class="row"><label></label><label class="hint" style="width:auto"><input type="checkbox" id="extract"> 下载后自动解压</label></div>
@@ -45,6 +57,24 @@
     <div class="status" id="status"></div>
     <button class="primary" id="download" disabled>下载选中</button>
     <div class="hint">Cookie 由扩展从浏览器会话自动获取，无需手动复制。需先启动 proxy-dl.exe。</div>
+    </div><!-- /pane-basic -->
+    <div id="pane-idm" class="pane">
+      <div class="toggle">
+        <div><label>自动接管下载</label><small>≥4MB 的下载自动转给 proxy-dl 加速</small></div>
+        <input type="checkbox" id="autoCapture">
+      </div>
+      <div class="toggle">
+        <div><label>视频嗅探</label><small>检测页面里的视频/音频流</small></div>
+        <input type="checkbox" id="sniffMedia" checked>
+      </div>
+      <div class="row" style="margin-top:12px"><label>并发槽</label><input type="number" id="slots" value="4" min="1" max="16"></div>
+      <div class="row"><label>限速 MB/s</label><input type="number" id="rate" value="0" min="0" placeholder="0=不限速"></div>
+      <button id="saveIdm">保存设置</button>
+      <div class="row" style="margin-top:12px"><button id="sniffNow">嗅探本页媒体</button><button id="dlAllMedia">全部下载</button></div>
+      <div class="list" id="mediaList"></div>
+      <div class="status" id="idmStatus"></div>
+      <div class="hint">右键链接/图片/视频可直接用 proxy-dl 下载。自动接管默认关闭，按需开启。</div>
+    </div>
   </div>
   <script src="popup.js"></script>
 </body>

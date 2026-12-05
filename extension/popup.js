@@ -67,4 +67,62 @@
       $('download').disabled = false;
     });
   };
+
+  // ---- IDM panel ----
+  $('tab-basic').onclick = () => {
+    $('tab-basic').classList.add('active'); $('tab-idm').classList.remove('active');
+    $('pane-basic').classList.add('active'); $('pane-idm').classList.remove('active');
+  };
+  $('tab-idm').onclick = () => {
+    $('tab-idm').classList.add('active'); $('tab-basic').classList.remove('active');
+    $('pane-idm').classList.add('active'); $('pane-basic').classList.remove('active');
+  };
+
+  let media = [];
+  chrome.runtime.sendMessage({ type: 'pd-idm-settings' }, s => {
+    if (!s) return;
+    $('autoCapture').checked = !!s.autoCapture;
+    $('sniffMedia').checked = s.sniffMedia !== false;
+    $('slots').value = s.slots || 4;
+    $('rate').value = s.rateLimit ? Math.round(s.rateLimit / 1048576) : 0;
+  });
+
+  $('saveIdm').onclick = () => {
+    const values = {
+      autoCapture: $('autoCapture').checked,
+      sniffMedia: $('sniffMedia').checked,
+      slots: Math.max(1, Math.min(16, +$('slots').value || 4)),
+      rateLimit: Math.max(0, (+$('rate').value || 0)) * 1048576,
+    };
+    chrome.runtime.sendMessage({ type: 'pd-idm-set', values }, () => {
+      $('idmStatus').textContent = '设置已保存';
+    });
+  };
+
+  function renderMedia() {
+    let h = '';
+    media.forEach((m, i) => {
+      const sz = m.size ? ' · ' + (m.size / 1048576).toFixed(1) + ' MB' : '';
+      h += `<label class="item"><input type="checkbox" class="mpick" data-i="${i}" checked>`
+        + `<span class="nm" title="${escapeHtml(m.url)}">${escapeHtml(m.name)}${sz}</span></label>`;
+    });
+    $('mediaList').innerHTML = h || '<div class="hint">未嗅探到媒体。播放页面视频后再点嗅探。</div>';
+  }
+
+  function loadMedia(onlyCurrent) {
+    chrome.runtime.sendMessage({ type: 'pd-idm-media', onlyCurrentTab: onlyCurrent }, res => {
+      media = (res && res.media) || [];
+      renderMedia();
+      $('idmStatus').textContent = `嗅探到 ${media.length} 个媒体`;
+    });
+  }
+  $('sniffNow').onclick = () => loadMedia(true);
+  $('dlAllMedia').onclick = () => {
+    const picks = [...document.querySelectorAll('.mpick:checked')].map(c => media[+c.dataset.i]);
+    if (!picks.length) { $('idmStatus').textContent = '请先勾选媒体'; return; }
+    $('idmStatus').textContent = '提交中…';
+    chrome.runtime.sendMessage({ type: 'pd-idm-batch', items: picks }, res => {
+      $('idmStatus').textContent = res && res.count ? `已提交 ${res.count} 个任务` : '提交失败（服务未启动？）';
+    });
+  };
 })();

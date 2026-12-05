@@ -1,5 +1,9 @@
 /* proxy-dl browser extension - background service worker (MV3) */
 
+// IDM-style features (auto-capture, media sniffing, extended context menu,
+// queue) live in a separate file. importScripts must be the first statement.
+try { importScripts('idm.js'); } catch (e) { console.warn('idm.js load failed', e); }
+
 const DEFAULT_PORT = 8765;
 const STATE_KEY = 'proxydl_state';
 

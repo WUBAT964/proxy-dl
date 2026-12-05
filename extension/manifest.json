@@ -1,14 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "proxy-dl 网盘下载助手",
-  "version": "1.0.0",
-  "description": "在网盘页面一键抓取直链与登录态 Cookie，交给本地 proxy-dl 可靠下载。",
+  "name": "proxy-dl 下载助手 (IDM 替代)",
+  "version": "2.0.0",
+  "description": "自动接管下载、视频嗅探、右键加速下载，交给本地 proxy-dl 分段引擎。",
   "permissions": [
     "activeTab",
     "cookies",
     "contextMenus",
     "scripting",
-    "storage"
+    "storage",
+    "downloads",
+    "webRequest",
+    "notifications"
   ],
   "host_permissions": [
     "http://127.0.0.1:8765/*",
@@ -27,7 +30,8 @@
     "https://*.pcloud.com/*",
     "https://*.lanzou.com/*",
     "https://*.lanzoui.com/*",
-    "https://*.lanzoux.com/*"
+    "https://*.lanzoux.com/*",
+    "<all_urls>"
   ],
   "background": { "service_worker": "background.js" },
   "action": {

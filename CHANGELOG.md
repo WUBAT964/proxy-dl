@@ -2,6 +2,16 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.0.0] - 2026-12-05
+
+### Added — IDM-style browser download assistant
+- **Browser extension v2.0** (`extension/`, MV3):
+  - Auto-capture browser downloads (>=4MB) and hand them to the local engine (opt-in, off by default)
+  - Video/audio stream sniffing via response headers; batch download from the popup
+  - Extended right-click menu: links, images, video, audio, selected text
+  - Popup "IDM" tab: auto-capture toggle, global speed limit, concurrency slots, sniffed media list
+- **Backend queue & scheduling**: `/api/queue/batch` (submit up to 100 URLs at once), `/api/config` (rate limit + concurrency slots), bounded semaphore (4 slots default), global token-bucket rate limiter, `queued` job status.
+
 ## [1.9.2] - 2026-12-05
 
 ### Changed
