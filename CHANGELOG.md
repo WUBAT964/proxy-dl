@@ -2,6 +2,18 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.9.1] - 2026-12-05
+
+### Changed
+- **Architecture: proxydl.py split into six modules** (was 1168 lines, now 130-line compatibility layer):
+  - `pdl_core.py` — constants, HTTP keep-alive client, proxy/CONNECT, probing, range splitting
+  - `pdl_state.py` — atomic resume-state persistence
+  - `pdl_progress.py` — progress with EMA speed and UI callbacks
+  - `pdl_transfer.py` — segmented parallel download engine
+  - `pdl_verify.py` — SHA-256 and range verify/repair
+  - `proxydl.py` — public API re-exports + CLI (fully backward compatible)
+- Dependency graph is a clean DAG (no cycles). All 22 tests, CLI, and Web UI end-to-end verified.
+
 ## [1.9.0] - 2026-12-05
 
 ### Added
