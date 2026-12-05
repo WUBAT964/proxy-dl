@@ -2,6 +2,15 @@
 
 All notable changes to proxy-dl. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.4] - 2026-12-05
+
+### Added
+- **Default download folder**: downloads with no explicit path now go into `downloads/` next to the program, in every frontend (CLI, Web UI, extension, PowerShell). Absolute paths still honoured exactly.
+- **PowerShell edition** (`proxydl.ps1`): single-file PowerShell 5.1+ downloader with proxy, segmented parallel download, resume, Range verify/repair and SHA-256 — no Python needed. End-to-end verified (single/parallel download, corruption detection, repair).
+
+### Changed
+- "Save as" placeholder now spells out the full-path format and the `downloads/` default.
+
 ## [1.7.3] - 2026-12-05
 
 ### Security / Correctness

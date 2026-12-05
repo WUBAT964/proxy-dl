@@ -103,6 +103,14 @@ See [extension/README.md](extension/README.md).
 
 Security: path traversal (zip-slip) and absolute paths are rejected; symlinks/devices are skipped.
 
+## Where downloads go / custom folder
+
+**Default**: with no path specified, files land in the `downloads/` folder next to the program.
+
+**Custom**: put a full path in "Save as", e.g. `D:/Downloads/big.iso`. In batch cloud downloads that field is treated as a **directory** and each file keeps its own name.
+
+**PowerShell edition**: `proxydl.ps1` — single file, no Python needed, same core features (proxy / parallel segments / resume / verify-repair / SHA-256).
+
 ## Three ways to use it
 
 ### 1. Standalone exe (no Python needed) ⭐

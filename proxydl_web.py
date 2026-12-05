@@ -119,6 +119,24 @@ class JobIO:
         pass
 
 
+DOWNLOAD_DIR = os.path.join(HERE, "downloads")
+
+
+def resolve_output(raw: str) -> str:
+    """Relative paths (including bare filenames) go into ./downloads.
+
+    Absolute paths are left alone so "Save as" with a full path still works.
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+        return DOWNLOAD_DIR  # cmd_download derives the filename from URL
+    if os.path.isabs(raw):
+        return raw
+    os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+    return os.path.join(DOWNLOAD_DIR, os.path.basename(raw.replace("\\", "/")))
+
+
 def run_job(jid: str, data: dict) -> None:
     job = get_job(jid)
     if job is None:
@@ -142,7 +160,7 @@ def run_job(jid: str, data: dict) -> None:
         if mode == "download":
             args = argparse.Namespace(
                 **common,
-                output=data.get("output") or "",
+                output=resolve_output(data.get("output", "")),
                 workers=int(data.get("workers") or 6),
                 chunk=(proxydl.size_int(str(data["chunk"]))
                        if data.get("chunk") else None),
@@ -158,7 +176,7 @@ def run_job(jid: str, data: dict) -> None:
         elif mode == "verify":
             args = argparse.Namespace(
                 **common,
-                file=data.get("output") or "",
+                file=resolve_output(data.get("output", "")),
                 workers=int(data.get("workers") or 6),
                 segment=(proxydl.size_int(str(data["segment"]))
                          if data.get("segment") else None),
@@ -190,7 +208,8 @@ def run_job(jid: str, data: dict) -> None:
             "time": time.strftime("%Y-%m-%d %H:%M:%S"),
             "mode": mode,
             "url": data.get("url", ""),
-            "output": data.get("output") or data.get("file") or "",
+            "output": (resolve_output(data.get("output", ""))
+                       if mode == "download" else data.get("output", "")),
             "status": job["status"],
             "bytes": job["done"],
         })

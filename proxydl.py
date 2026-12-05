@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """proxy-dl - reliable downloader for unreliable networks.
 
@@ -591,7 +591,14 @@ def cmd_download(
 ) -> int:
     url = args.url
     _check_proxy_support(getattr(args, "proxy", None))
-    out = args.output or os.path.basename(urllib.parse.urlparse(url).path) or "download.bin"
+    # Default output goes into ./downloads next to the program. An explicit
+    # -o (relative or absolute) is honoured as given.
+    if args.output:
+        out = args.output
+    else:
+        dldir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "downloads")
+        os.makedirs(dldir, exist_ok=True)
+        out = os.path.join(dldir, os.path.basename(urllib.parse.urlparse(url).path) or "download.bin")
     opener = build_opener(args.proxy, args.insecure)
     extra_headers = getattr(args, "headers", None) or None
     print("probing %s" % url)
