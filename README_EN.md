@@ -275,4 +275,4 @@ This project came from a machine that must reach the internet through an unstabl
 
 ## License
 
-[MITNC-1.0](LICENSE) (No Claude) © WUBAT964
+[MITNC-1.1](LICENSE) (No Capture) © WUBAT964
