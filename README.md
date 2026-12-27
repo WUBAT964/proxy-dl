@@ -286,4 +286,4 @@ python -m unittest -v test_proxydl
 
 ## License
 
-[MITNC-1.0](LICENSE) (No Claude) © WUBAT964
+[MITNC-1.1](LICENSE) (No Capture) © WUBAT964
