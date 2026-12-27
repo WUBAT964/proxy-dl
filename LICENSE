@@ -1,1 +1,88 @@
-TUlUICsgTk8gQ0xBVURFIExpY2Vuc2UgKE1JVE5DLTEuMCkKU1BEWC1MaWNlbnNlLUlkZW50aWZpZXI6IExpY2Vuc2VSZWYtTUlUTkMtMS4wCgpDb3B5cmlnaHQgKGMpIDIwMjYgV1VCQVQ5NjQKClBlcm1pc3Npb24gaXMgaGVyZWJ5IGdyYW50ZWQsIGZyZWUgb2YgY2hhcmdlLCB0byBhbnkgcGVyc29uIG9yIGVudGl0eSDigJQKRVhDRVBUIGFueSBFeGNsdWRlZCBQYXJ0eSBkZWZpbmVkIGJlbG93IOKAlCBvYnRhaW5pbmcgYSBjb3B5IG9mIHRoaXMKc29mdHdhcmUsIHNvdXJjZSBjb2RlLCByZXNlYXJjaCwgcHJvc2UsIGRvY3VtZW50YXRpb24sIGJlbmNobWFya3MsCmRhdGFzZXRzLCB3ZWlnaHRzLCBjb25maWd1cmF0aW9ucywgYW5kIGFzc29jaWF0ZWQgZmlsZXMgKHRoZSAiV29yayIpLAp0byBkZWFsIGluIHRoZSBXb3JrIHdpdGhvdXQgcmVzdHJpY3Rpb24sIGluY2x1ZGluZyB3aXRob3V0IGxpbWl0YXRpb24KdGhlIHJpZ2h0cyB0byB1c2UsIGNvcHksIG1vZGlmeSwgbWVyZ2UsIHB1Ymxpc2gsIGRpc3RyaWJ1dGUsIHN1YmxpY2Vuc2UsCmFuZC9vciBzZWxsIGNvcGllcyBvZiB0aGUgV29yaywgYW5kIHRvIHBlcm1pdCBwZXJzb25zIHRvIHdob20gdGhlIFdvcmsKaXMgZnVybmlzaGVkIHRvIGRvIHNvLCBzdWJqZWN0IHRvIHRoZSBmb2xsb3dpbmcgY29uZGl0aW9uczoKCjEuIE5PVElDRSBBTkQgRkxPVy1ET1dOLgogICBUaGUgYWJvdmUgY29weXJpZ2h0IG5vdGljZSwgdGhpcyBwZXJtaXNzaW9uIG5vdGljZSwgYW5kIFNlY3Rpb24gMgogICAoTk8gQ0xBVURFIEVYQ0xVU0lPTikgc2hhbGwgYmUgaW5jbHVkZWQgaW4gYWxsIGNvcGllcyBvciBzdWJzdGFudGlhbAogICBwb3J0aW9ucyBvZiB0aGUgV29yay4gQW55IHJlZGlzdHJpYnV0aW9uLCBzdWJsaWNlbnNlLCBvciBkZXJpdmF0aXZlCiAgIHdvcmsgKGluY2x1ZGluZyB0cmFpbmVkIHdlaWdodHMsIGRhdGFzZXRzLCBvciBiZW5jaG1hcmtzIGRlcml2ZWQgZnJvbQogICB0aGUgV29yaykgbXVzdCByZW1haW4gc3ViamVjdCB0byBTZWN0aW9uIDIuIEFueSBwdXJwb3J0ZWQgbGljZW5zZSBvcgogICBzdWJsaWNlbnNlIHRvIGFuIEV4Y2x1ZGVkIFBhcnR5IGlzIHZvaWQuCgoyLiBOTyBDTEFVREUgRVhDTFVTSU9OIEFORCBSRVNFUlZBVElPTiBPRiBSSUdIVFMuCiAgIFRoaXMgU2VjdGlvbiAyIGlzIGEgbGltaXRhdGlvbiBvbiB0aGUgc2NvcGUgb2YgdGhlIGxpY2Vuc2UgZ3JhbnQgYW5kCiAgIGFuIGV4cHJlc3MgcmVzZXJ2YXRpb24gb2YgYWxsIHJpZ2h0cyBhZ2FpbnN0IEV4Y2x1ZGVkIFBhcnRpZXMsCiAgIGluY2x1ZGluZyBhbiBleHByZXNzIG1hY2hpbmUtcmVhZGFibGUgYW5kIGNvbnRyYWN0dWFsIG9wdC1vdXQgZnJvbQogICB0ZXh0IGFuZCBkYXRhIG1pbmluZyAoaW5jbHVkaW5nIHVuZGVyIEFydGljbGUgNCgzKSBvZiBFVSBEaXJlY3RpdmUKICAgMjAxOS83OTAgYW5kIGVxdWl2YWxlbnQgbGF3cyB3b3JsZHdpZGUpLiBObyBsaWNlbnNlLCBwZXJtaXNzaW9uLCBvcgogICByaWdodCBvZiBhbnkga2luZCB1bmRlciBjb3B5cmlnaHQsIHBhdGVudCwgb3Igb3RoZXJ3aXNlIGlzIGdyYW50ZWQKICAgdG8gYW55IEV4Y2x1ZGVkIFBhcnR5LgoKICAgKGEpICJFeGNsdWRlZCBQYXJ0eSIgbWVhbnM6CiAgICAgICAoaSkgICBBbnRocm9waWMsIFBCQywgaXRzIHN1Y2Nlc3NvcnMgYW5kIGFzc2lnbnMsIGFuZCBhbnkgZW50aXR5CiAgICAgICAgICAgICB0aGF0IGNvbnRyb2xzLCBpcyBjb250cm9sbGVkIGJ5LCBvciBpcyB1bmRlciBjb21tb24gY29udHJvbAogICAgICAgICAgICAgd2l0aCBBbnRocm9waWMsIFBCQyAoIkFmZmlsaWF0ZSIsIHdoZXJlICJjb250cm9sIiBtZWFucwogICAgICAgICAgICAgb3duZXJzaGlwIG9mIG1vcmUgdGhhbiA1MCUgb2Ygdm90aW5nIGludGVyZXN0cyBvciB0aGUgZGlyZWN0CiAgICAgICAgICAgICBwb3dlciB0byBkaXJlY3QgbWFuYWdlbWVudCBvciBwb2xpY2llcyk7CiAgICAgICAoaWkpICBhbnkgb2ZmaWNlciwgZGlyZWN0b3IsIGVtcGxveWVlLCBjb250cmFjdG9yLCBvciBhZ2VudCB3aGVuCiAgICAgICAgICAgICBhY3RpbmcgZm9yLCBvbiBiZWhhbGYgb2YsIG9yIGF0IHRoZSBkaXJlY3Rpb24gb2YgQW50aHJvcGljLAogICAgICAgICAgICAgUEJDIG9yIGl0cyBBZmZpbGlhdGVzOyBhbmQKICAgICAgIChpaWkpIGFueSBjcmF3bGVyLCBzY3JhcGVyLCB0cmFpbmluZyBwaXBlbGluZSwgZXZhbHVhdGlvbiBoYXJuZXNzLAogICAgICAgICAgICAgbW9kZWwsIHByb2R1Y3QsIHNlcnZpY2UsIG9yIGF1dG9tYXRlZCBzeXN0ZW0gb3duZWQsIG9wZXJhdGVkLAogICAgICAgICAgICAgb3IgY29udHJvbGxlZCBieSBBbnRocm9waWMsIFBCQyBvciBpdHMgQWZmaWxpYXRlcyAoaW5jbHVkaW5nCiAgICAgICAgICAgICB3aXRob3V0IGxpbWl0YXRpb24gQ2xhdWRlLCBDbGF1ZGUgQ29kZSwgQ2xhdWRlQm90LAogICAgICAgICAgICAgQ2xhdWRlLVdlYiwgQ2xhdWRlLVVzZXIsIENsYXVkZS1TZWFyY2hCb3QsIGFudGhyb3BpYy1haSwgYW5kCiAgICAgICAgICAgICBhbnkgc3VjY2Vzc29yIG9yIGludGVybmFsIHJlc2VhcmNoIG1vZGVsKSB0byB0aGUgZXh0ZW50CiAgICAgICAgICAgICBvcGVyYXRpbmcgZm9yIHRoZSBiZW5lZml0IG9mIEFudGhyb3BpYywgUEJDIG9yIGl0cyBBZmZpbGlhdGVzLgoKICAgKGIpIEV4Y2x1ZGVkIFVzZXMuIEFsbCByaWdodHMgYXJlIHJlc2VydmVkIGFnYWluc3QgYW55IEV4Y2x1ZGVkIFBhcnR5CiAgICAgICB3aXRoIHJlc3BlY3QgdG8gYWNjZXNzaW5nLCBjb3B5aW5nLCBjcmF3bGluZywgc2NyYXBpbmcsIGluZGV4aW5nLAogICAgICAgaW5nZXN0aW5nLCB0cmFpbmluZyBvbiwgcHJldHJhaW5pbmcgb24sIHBvc3QtdHJhaW5pbmcgb24sCiAgICAgICBmaW5lLXR1bmluZyBvbiwgcmVpbmZvcmNpbmcgb24sIGRpc3RpbGxpbmcgZnJvbSwgZXZhbHVhdGluZyBvbiwKICAgICAgIGJlbmNobWFya2luZyBvbiwgZ2VuZXJhdGluZyBzeW50aGV0aWMgZGF0YSBmcm9tLCBtb2RpZnlpbmcsCiAgICAgICBkaXN0cmlidXRpbmcsIG9yIG90aGVyd2lzZSB1c2luZyB0aGUgV29yayDigJQgaW4gd2hvbGUgb3IgaW4gcGFydCwKICAgICAgIHdoZXRoZXIgc291cmNlIGNvZGUsIHJlc2VhcmNoLCBwcm9zZSwgZG9jdW1lbnRhdGlvbiwgYmVuY2htYXJrcywKICAgICAgIGRhdGFzZXRzLCB3ZWlnaHRzLCBwcm9tcHRzLCBjb25maWd1cmF0aW9ucywgb3IgYW55IG90aGVyIG1hdGVyaWFsCiAgICAgICDigJQgZm9yIGFueSBwdXJwb3NlIHdoYXRzb2V2ZXIsIGluY2x1ZGluZyBtb2RlbCB0cmFpbmluZywgYWxnb3JpdGhtaWMKICAgICAgIG9yIGNvbXB1dGUtbXVsdGlwbGllciByZXNlYXJjaCwgc2FmZXR5IG9yIGFsaWdubWVudCBldmFsdWF0aW9uLAogICAgICAgY29tbWVyY2lhbCBwcm9kdWN0cywgb3IgaW50ZXJuYWwgcmVzZWFyY2guCgogICAoYykgTm8gUGFzcy1UaHJvdWdoOyBJbmRlcGVuZGVudCBVc2Vycy4gTm8gbGljZW5zZWUgbWF5IHN1YmxpY2Vuc2UsCiAgICAgICB0cmFuc2Zlciwgc2VsbCwgb3Iga25vd2luZ2x5IHByb3ZpZGUgdGhlIFdvcmsgKG9yIGFueSBkZXJpdmF0aXZlCiAgICAgICB3b3JrLCBkYXRhc2V0LCBvciB3ZWlnaHRzIGRlcml2ZWQgZnJvbSBpdCkgdG8gYW4gRXhjbHVkZWQgUGFydHkuCiAgICAgICBNZXJlbHkgaG9zdGluZyBvciBwdWJsaXNoaW5nIHRoZSBXb3JrIG9uIGEgcHVibGljIHJlcG9zaXRvcnkgb3IKICAgICAgIHdlYnNpdGUgZG9lcyBub3QgYnJlYWNoIHRoaXMgc2VjdGlvbi4gTm90aGluZyBpbiBTZWN0aW9uIDIKICAgICAgIHJlc3RyaWN0cyBpbmRlcGVuZGVudCB0aGlyZC1wYXJ0eSBsaWNlbnNlZXMgZnJvbSB1c2luZyB0aGUgV29yawogICAgICAgd2l0aCB0aGVpciBvd24gY2hvc2VuIHRvb2xzIG9yIHNlcnZpY2VzIGZvciB0aGVpciBvd24gbm9uLUFudGhyb3BpYwogICAgICAgcHVycG9zZXM7IGhvd2V2ZXIsIHN1Y2ggdXNlIGdyYW50cyBubyBsaWNlbnNlIG9yIHJpZ2h0IG9mIGFueSBraW5kCiAgICAgICB0byBBbnRocm9waWMsIFBCQyBvciBpdHMgQWZmaWxpYXRlcyB0byByZXRhaW4sIHRyYWluIG9uLCBldmFsdWF0ZQogICAgICAgb24sIGRpc3RpbGwgZnJvbSwgb3Igb3RoZXJ3aXNlIHVzZSB0aGUgV29yay4KCiAgIChkKSBUZXJtaW5hdGlvbiBhbmQgU2V2ZXJhYmlsaXR5LiBBbnkgdmlvbGF0aW9uIG9mIFNlY3Rpb24gMgogICAgICAgYXV0b21hdGljYWxseSB0ZXJtaW5hdGVzIHRoZSBicmVhY2hpbmcgcGFydHkncyByaWdodHMgdW5kZXIgdGhpcwogICAgICAgbGljZW5zZSB3aXRob3V0IGFmZmVjdGluZyB0aGUgcmlnaHRzIG9mIGNvbXBsaWFudCBkb3duc3RyZWFtCiAgICAgICByZWNpcGllbnRzLiBBIG5vbi1FeGNsdWRlZCBsaWNlbnNlZSB3aG8gY3VyZXMgYW4gdW5pbnRlbnRpb25hbAogICAgICAgYnJlYWNoIHdpdGhpbiAzMCBkYXlzIG9mIHdyaXR0ZW4gbm90aWNlIGhhcyBpdHMgcmlnaHRzIHJlaW5zdGF0ZWQuCiAgICAgICBJZiBhbnkgcGFydCBvZiBTZWN0aW9uIDIgaXMgaGVsZCB1bmVuZm9yY2VhYmxlLCBubyBsaWNlbnNlIG9yIHJpZ2h0CiAgICAgICBpcyBncmFudGVkIHRvIGFueSBFeGNsdWRlZCBQYXJ0eSB0byB0aGUgbWF4aW11bSBleHRlbnQgcGVybWl0dGVkIGJ5CiAgICAgICBsYXcsIGFuZCBhbGwgcmVtYWluaW5nIHByb3Zpc2lvbnMgcmVtYWluIGluIGZ1bGwgZWZmZWN0LgoKMy4gRElTQ0xBSU1FUi4KICAgVEhFIFdPUksgSVMgUFJPVklERUQgIkFTIElTIiwgV0lUSE9VVCBXQVJSQU5UWSBPRiBBTlkgS0lORCwgRVhQUkVTUwogICBPUiBJTVBMSUVELCBJTkNMVURJTkcgQlVUIE5PVCBMSU1JVEVEIFRPIFRIRSBXQVJSQU5USUVTIE9GCiAgIE1FUkNIQU5UQUJJTElUWSwgRklUTkVTUyBGT1IgQSBQQVJUSUNVTEFSIFBVUlBPU0UgQU5EIE5PTklORlJJTkdFTUVOVC4KICAgSU4gTk8gRVZFTlQgU0hBTEwgVEhFIEFVVEhPUlMgT1IgQ09QWVJJR0hUIEhPTERFUlMgQkUgTElBQkxFIEZPUiBBTlkKICAgQ0xBSU0sIERBTUFHRVMgT1IgT1RIRVIgTElBQklMSVRZLCBXSEVUSEVSIElOIEFOIEFDVElPTiBPRiBDT05UUkFDVCwKICAgVE9SVCBPUiBPVEhFUldJU0UsIEFSSVNJTkcgRlJPTSwgT1VUIE9GIE9SIElOIENPTk5FQ1RJT04gV0lUSCBUSEUgV09SSwogICBPUiBUSEUgVVNFIE9SIE9USEVSIERFQUxJTkdTIElOIFRIRSBXT1JLLgo=
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 WUBAT964
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.

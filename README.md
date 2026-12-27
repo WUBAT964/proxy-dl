@@ -1,1 +1,289 @@
-IyBwcm94eS1kbA0KDQpbRW5nbGlzaCBSRUFETUVdKFJFQURNRV9FTi5tZCkNCg0KIyA4IEdCIOeahCBJU08g5Z2P5LqG5YegIE1C77yf5Y+q6KGl5Z2P5q6177yM5LiN6YeN5LiL44CCDQoNCueDgue9kee7nOS4i+Wkp+aWh+S7tuS4i+i9veeahOS4ieS4quWZqeaipuKAlOKAlCoq5LiL5Yiw5LiA5Y2K5pat57q/44CB5Luj55CG5pe25b+r5pe25oWi44CB5LiL5a6M5omN5Y+R546w5o2f5Z2PKirigJTigJRgcHJveHktZGxgIOS4gOasoeino+WGs++8mg0KDQp8IOWcuuaZryB8IOaZrumAmuS4i+i9veWZqCB8IHByb3h5LWRsIHwNCnwtLS0tLS18LS0tLS0tLS0tLS18LS0tLS0tLS0tLXwNCnwg5pat57q/5LqGIHwg5LuO5aS05YaN5p2lIHwg5LuO5pat5o6J55qEKirlrZfoioLkvY3nva4qKue7p+e7rSB8DQp8IOS7o+eQhuS4jeeosyB8IOWNlei/nuaOpeWNoeatuyB8IOWkmuauteW5tuihjCArIOiHquWKqOmAgOmBv+mHjeivlSB8DQp8IOaWh+S7tuaNn+WdjyB8IOaVtOS4qumHjeS4iyA4IEdCIHwgYHZlcmlmeSAtLXJlcGFpcmAgKirlj6rph43lhpnlnY/nmoTpgqPlh6DmrrUqKiB8DQp8IOayoeijhSBQeXRob24gfCDigJQgfCDlj4zlh7sgZXhlIOWwseiDveeUqCB8DQoNCioqMzAg56eS5LiK5omLKirvvJoNCg0KYGBgc2gNCiMg5LiL6L2977yI6Ieq5Yqo5bm25Y+R44CB5pat54K557ut5Lyg77yJDQpweXRob24gcHJveHlkbC5weSBkb3dubG9hZCBodHRwczovL2V4YW1wbGUuY29tL2JpZy5pc28NCg0KIyDkuIvlrozlj5HnjrDlnY/lnZfvvJ/lj6rooaXlnY/nmoQNCnB5dGhvbiBwcm94eWRsLnB5IHZlcmlmeSBiaWcuaXNvIC0tdXJsIGh0dHBzOi8vZXhhbXBsZS5jb20vYmlnLmlzbyAtLXJlcGFpcg0KYGBgDQoNCuaIluiAhSoq5Y+M5Ye7IGV4ZSoqIOKGkiDmtY/op4jlmajnlYzpnaLoh6rliqjmiZPlvIAg4oaSIOi0tOmTvuaOpSDihpIg5LiL6L2944CC5bCx6L+Z5LmI566A5Y2V44CCDQoNCiFbcHJveHktZGwg5rWP6KeI5Zmo55WM6Z2iXShodHRwczovLzE1MC4xNTguNDcuMTI4Ojg0NDMvcHJveHktZGwtc2NyZWVuc2hvdC5wbmcpDQoNCiMjIOeJueaApw0KDQotIOKchSAqKuaYvuW8j+S7o+eQhioqIOKAlCBgLS1wcm94eSBodHRwOi8vMTI3LjAuMC4xOjgwODBg77yM5Lmf6Ieq5Yqo6K+75Y+WIGBIVFRQX1BST1hZYCAvIGBIVFRQU19QUk9YWWAg546v5aKD5Y+Y6YePDQotIOKchSAqKuWIhuauteW5tuihjCoqIOKAlCDpu5jorqTmjIkgQ1BVIOe6v+eoi+aVsOiHquWKqOW5tuWPke+8iOeVmSAyfjgg57q/56iL57uZ57O757uf77yM5LiU5LiN6LaF6L+H5q615pWw77yJ77yM54OC5Luj55CG5LiL5Y2V5q616LaF5pe25LiN5YaN5ouW5Z6u5pW05Liq5LiL6L29DQotIOKchSAqKuaWreeCuee7reS8oCoqIOKAlCDmr4/mrrXlrozmiJDljbPokL3nm5jvvIzkuK3mlq3lkI7ph43ot5Hoh6rliqjot7Pov4flt7LlrozmiJDmrrUNCi0g4pyFICoq6YCQ5q615qCh6aqM5L+u5aSNKiog4oCUIGB2ZXJpZnkgLS1yZXBhaXJgIOmAkOauteWSjOi/nOerr+avlOWvue+8jOWPqumHjeWGmeaNn+Wdj+eahOmCo+WHoOaute+8iElTTyDlnY/lnZflhYvmmJ/vvIkNCi0g4pyFICoqU0hBLTI1NiDmoKHpqowqKiDigJQg5LiL6L295ZCO5oiW5qCh6aqM5pe26aqM5ZOI5biMDQotIOKchSAqKuaMh+aVsOmAgOmBv+mHjeivlSoqIOKAlCDnvZHnu5zmipbliqjoh6rliqjph43or5XvvIzkuI3kvJrkuIDmrKHlpLHotKXlsLHmlL7lvIMNCi0g4pyFICoq5pat5rWB57ut6K+7Kiog4oCUIOS8oOWIsOS4gOWNiuaOiee6v++8jOS7juaWreaOieeahOWtl+iKguS9jee9rue7p+e7re+8jOS4jemHjeS8oOaVtOautQ0KLSDinIUgKirlm77lvaLnlYzpnaIqKiDigJQg5rWP6KeI5ZmoIFVJ77yI6Zu25L6d6LWW44CB6Leo5bmz5Y+w77yJ5oiWIHRraW50ZXIg5qGM6Z2iIFVJDQotIOKchSAqKueLrOeriyBleGUqKiDigJQgV2luZG93cyDljZXmlofku7bvvIzml6DpnIDlronoo4UgUHl0aG9u77yM5Y+M5Ye75Y2z55SoDQotIOKchSAqKuaguOW/g+mbtuS+nei1lioqIOKAlCDkuIvovb3lvJXmk47lj6rnlKggUHl0aG9uIOagh+WHhuW6k++8iDMuOCvvvInvvIxXaW5kb3dzIC8gTGludXggLyBtYWNPUyDpgJrlkIPjgILpg6jliIblop7lvLrlip/og73mjInpnIDliqDovb3vvJpgcHljcnlwdG9kb21lYO+8iOaXp+eJiCBDaHJvbWUgQ29va2llIOino+Wvhu+8jGV4ZSDlt7LlhoXnva7vvInjgIE3LVppcC9VblJBUiDmiJYgYHJhcmZpbGVg77yIUkFS77yJ44CBYHpzdGFuZGFyZGDvvIguenN077yJ44CBYHBsYXl3cmlnaHRgL2BzZWxlbml1bWDvvIjmtY/op4jlmaggSlMg5riy5p+T5ZCO56uv77yJ44CCKirnvLrku7vkvZXkuIDkuKrpg73kuI3lvbHlk43moLjlv4PkuIvovb0qKu+8jOWPquaYr+WvueW6lOWKn+iDveS4jeWPr+eUqOW5tue7meWHuuaPkOekuuOAgg0KDQojIyDnvZHnm5jliIbkuqvpk77mjqUgKyDmj5Dlj5bnoIHvvIh2MS4yLjAg5paw5aKe77yJDQoNCuWcqCBXZWIgVUkg6aG26YOo55qE44CM572R55uY5YiG5Lqr6ZO+5o6l44CN5Yy677yaDQoNCioq6aG16Z2i5YiG5Lik54mIKirvvJrpu5jorqTjgIznroDmmJPniYjjgI3lj6rpnIDotLTpk77mjqUgKyDngrnkuIvovb3vvIjoh6rliqjor4bliKvnvZHnm5jliIbkuqvpk77mjqXvvInvvJvjgIzpq5jnuqfniYjjgI3mj5Dkvpvmj5Dlj5bnoIHjgIFDb29raWXjgIHlubblj5Ev5YiG5q61L+agoemqjOetieWFqOmDqOmAiemhueOAguWIh+aNouS8muiusOS9j+mAieaLqeOAgg0KDQoqKkNvb2tpZSDoh6rliqjor7vlj5YqKu+8iOeCuSBDb29raWUg5qGG5peB55qE44CM6Ieq5Yqo6K+75Y+W44CN77yJ77ya6Ieq5Yqo5LuO5pys5py65rWP6KeI5Zmo5bey55m75b2V5Lya6K+d6YeM5Y+W6K+l56uZ54K5IENvb2tpZSDloavlhaXjgIINCg0K5rWP6KeI5Zmo6YCC6YWN77yaDQoNCnwg5rWP6KeI5ZmoIHwg5pSv5oyB5oOF5Ya1IHwNCnwtLS0tLS0tLXwtLS0tLS0tLS0tfA0KfCBGaXJlZm94IHwg4pyFIOaYjuaWh+WtmOWCqO+8jOWPr+ebtOaOpeiHquWKqOivu+WPlu+8iOacgOecgeS6i++8iSB8DQp8IENocm9tZSAvIEVkZ2Ug5pen54mIIHwg4pyFIHYxMC92MTEg5Yqg5a+G77yM55SoIERQQVBJIOino+Wvhuivu+WPliB8DQp8IENocm9tZSAvIEVkZ2Ug5paw54mI77yIMTI3K++8iSB8IOKdjCDlupTnlKjnu5HlrprliqDlr4bvvIh2MjAvdjIx77yJ77yM5Yi75oSP6Ziy5aSW6YOo6K+75Y+W4oCU4oCU5Lya5piO56Gu5o+Q56S677yM6K+355SoIEZpcmVmb3gg5oiW5omL5Yqo5aSN5Yi2IHwNCnwg5rWP6KeI5Zmo5q2j5Zyo6L+Q6KGM5LiU6ZSB5a6a5pWw5o2u5bqTIHwg4pqg77iPIOaPkOekuuWujOWFqOWFs+mXrea1j+iniOWZqOWQjumHjeivlSB8DQp8IEJyYXZlIC8gQ2hyb21pdW0gfCDinIUg5ZCMIENocm9tZSDpgLvovpHvvIhMaW51eC9tYWNPUyDot6/lvoTlt7LpgILphY3vvIkgfA0KDQoqKuaMieezu+e7n+eahOWvhumSpeadpea6kCoq77yaV2luZG93cyDku44gYExvY2FsIFN0YXRlYCDlj5blr4bpkqXnu48gRFBBUEkg6Kej5a+G77ybbWFjT1Mg5LuO57O757uf6ZKl5YyZ5Liy5Y+WIGBTYWZlIFN0b3JhZ2VgIOWvhuegge+8jOeUqCBQQktERjItSE1BQy1TSEExIOa0vueUn++8m0xpbnV4IOWkmuS4uuaYjuaWh+OAguS4ieW5s+WPsOmDveW3sumAgumFje+8jEFFUyDop6Plr4bnu5/kuIDpnIDopoEgYHB5Y3J5cHRvZG9tZWDjgIINCg0K5ZG95Luk6KGM77yaYHB5dGhvbiBjb29raWVfaGVscGVyLnB5IC0tbGlzdC1icm93c2Vyc2Ag55yL5pys5py66K+G5Yir5Yiw5ZOq5Lqb5rWP6KeI5Zmo77ybYHB5dGhvbiBjb29raWVfaGVscGVyLnB5IC0tZHJpdmUgYmFpZHUgLS1qc29uYCDor7vlj5bmjIflrprnq5nngrnjgILop6Plr4bliqDlr4YgQ29va2llIOmcgOimgSBgcHljcnlwdG9kb21lYO+8iGBwaXAgaW5zdGFsbCBweWNyeXB0b2RvbWVg77yJ77ybZXhlIOW3suWGhee9ru+8jOa1j+iniOWZqCBVSSDngrnjgIzoh6rliqjor7vlj5bjgI3ljbPlj6/jgIINCg0KIyMg5aSa57O757uf6YCC6YWN77yI6K+05a6e6K+d77yJDQoNCnwg5bmz5Y+wIHwg5qC45b+D5LiL6L29IHwg5rWP6KeI5ZmoIFVJIHwgQ29va2llIOiHquWKqOivu+WPliB8IFJBUiDop6PljosgfCDlronoo4XljIUgfA0KfC0tLS0tLXwtLS0tLS0tLS18LS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS0tfC0tLS0tLS0tLXwtLS0tLS0tLXwNCnwgV2luZG93cyB8IOKchSB8IOKchSB8IOKche+8iOaXp+eJiOWKoOWvhuWPr+ivu++8iSB8IOKchSDoo4UgNy1aaXAvVW5SQVIgfCDinIUgc2V0dXAuZXhlIC8g5L6/5pC6IHppcCAvIOWNleaWh+S7tiBleGUgfA0KfCBtYWNPUyB8IOKchSB8IOKchSB8IOKchSBLZXljaGFpbiDmtL7nlJ8gfCDimqDvuI8g6ZyAIGBicmV3IGluc3RhbGwgcDd6aXBgL3VucmFyIHwg4pyFIOmAmueUqCB0YXIuZ3rvvIjpnIAgUHl0aG9uIDMuOCvvvIkgfA0KfCBMaW51eCB8IOKchSB8IOKchSB8IOKchSDlpJrkuLrmmI7mlocgfCDimqDvuI8g6ZyA6KOFIHVucmFyL3A3emlwIHwg4pyFIOmAmueUqCB0YXIuZ3rvvIjpnIAgUHl0aG9uIDMuOCvvvIkgfA0KDQotICoq5qC45b+D5byV5pOO5ZKM5rWP6KeI5ZmoIFVJIOS4ieW5s+WPsOWujOWFqOS4gOiHtCoq4oCU4oCU6L+Z5pivIumAmuWQgyLnnJ/mraPopobnm5bnmoTpg6jliIbjgIINCi0gKipXaW5kb3dzKirvvJpSZWxlYXNlIOmHjOaciSBzZXR1cC5leGXvvIjlronoo4XlkJHlr7zot5/pmo/ns7vnu5/or63oqIDvvInjgIHkvr/mkLogemlw44CB5Y2V5paH5Lu2IGV4Ze+8jOmDveaXoOmcgCBQeXRob27jgIINCi0gKiptYWNPUy9MaW51eCoq77ya5LiL6L29IFJlbGVhc2Ug6YeM55qEIGBwcm94eS1kbC11bml2ZXJzYWwudGFyLmd6YO+8iOS7hSA3NyBLQu+8ie+8jOino+WOi+WQjiBgLi9wcm94eS1kbC11bml4LnNoYCDlkK/liqjmtY/op4jlmaggVUnvvIzpnIDns7vnu5/lt7LmnIkgUHl0aG9uIDMuOCvjgIINCi0gKirni6znq4sgZXhlIOWSjCBQb3dlclNoZWxsIOeJiOWPquaUr+aMgSBXaW5kb3dzKirvvJttYWNPUy9MaW51eCDoi6Xmg7PopoHljZXmlofku7bvvIzlj6/oh6rooYwgYHBpcCBpbnN0YWxsIHB5aW5zdGFsbGVyYCDmiZPljIXjgIINCi0g5rWP6KeI5Zmo5omp5bGV77yIQ2hyb21lL0VkZ2XvvInkuInlubPlj7DpgJrnlKjjgIINCg0KKirmiYvliqjojrflj5YgQ29va2llKirvvIjpq5jnuqfniYjnvZHnm5jpnaLmnb/mnInjgIw/IOaAjuS5iOiOt+WPliBDb29raWXvvJ/jgI3luK7liqnvvInvvJoNCjEuIOeUqCBDaHJvbWUgLyBFZGdlIOeZu+W9leWvueW6lOe9keebmOe9kemhtQ0KMi4g5oyJIGBGMTJgIOKGkiBgTmV0d29ya2DvvIjnvZHnu5zvvInmoIfnrb4NCjMuIOWIt+aWsOmhtemdou+8jOeCueWIl+ihqOmHjOS7u+aEj+S4gOS4quivt+axgg0KNC4g5Y+z5L6nIGBIZWFkZXJzYCDihpIgYFJlcXVlc3QgSGVhZGVyc2Ag4oaSIOaJvuWIsCBgQ29va2llOmANCjUuIOWkjeWItuWGkuWPt+WQjioq5pW06KGMKirnspjotLTliLAgQ29va2llIOahhg0KDQrlhazlvIDliIbkuqvpgJrluLjkuI3nlKjloavvvJvlj6rmnInmj5DnpLoi6ZyA6KaB55m75b2VIuaXtuaJjemcgOimgeOAgkNvb2tpZSDnrYnlkIznmbvlvZXlh63mja7vvIwqKuS4jeimgeWPkee7meWIq+S6uuaIluaPkOS6pOWIsOWFrOW8gOS7k+W6kyoq77yM5pys5bel5YW35Y+q5Zyo5pys5Zyw6K+35rGC6YeM5bim5LiK5a6D44CCDQoNCjEuIOeymOi0tOWIhuS6q+mTvuaOpe+8iEdvb2dsZSBEcml2ZSAvIE9uZURyaXZlIC8gRHJvcGJveCAvIHBDbG91ZCAvIE1FR0EgLyDnmb7luqYgLyDlpLjlhYsgLyDok53lpY/kupEgLyDku7vmhI/nm7Tpk77vvIkNCjIuIOWhq+aPkOWPluegge+8iOWmguaenOacie+8iQ0KMy4g6ZyA6KaB55m75b2V5omN6IO95YiX55uu5b2V55qE572R55uY77yM5aGr5L2g6Ieq5bex55qEIENvb2tpZQ0KNC4g54K544CM6Kej5p6Q5paH5Lu25YiX6KGo44CN4oaSIOWLvumAieaDs+S4i+eahOaWh+S7tiDihpIg44CM5LiL6L296YCJ5Lit44CNDQoNCuWRveS7pOihjOS5n+iDveino+aekO+8mg0KDQpgYGBiYXNoDQpweXRob24gbmV0ZGlzay5weSAnaHR0cHM6Ly9wYW4uYmFpZHUuY29tL3MveHh4eCcgLS1jb2RlIGFiY2QNCnB5dGhvbiBuZXRkaXNrLnB5IDx1cmw+IC0tY29kZSAxMjM0IC0tY29va2llICdCRFVTUz0uLi4nIC0tanNvbg0KYGBgDQoNCuino+aekOWHuueahOaWh+S7tuS8mui/nuWQjOW/heimgeeahCBVQSAvIENvb2tpZSDor7fmsYLlpLTkuIDotbfkuqTnu5nliIbmrrXkuIvovb3lvJXmk47jgIINCg0KKipKUyDmuLLmn5PpobXpnaLmgI7kuYjlpITnkIbvvJ8qKg0KLSAqKuWbvemZhee9keebmOS4uuS4uyoq77yaR29vZ2xlIERyaXZlIC8gT25lRHJpdmUgLyBEcm9wYm94IC8gcENsb3VkIOmDveacieWGhee9rumAgumFjeWZqO+8jOebtOaOpeino+aekOWFrOW8gOWIhuS6q+mTvuaOpeaLv+WIsOebtOmTvu+8jOmbtuS+nei1luWPiOW/q+OAgg0KLSAqKk1FR0EqKiDmmK/lrqLmiLfnq6/liqDlr4bvvIjlr4bpkqXlnKggVVJMIGAjYCDniYfmrrXph4zvvInvvIzmnI3liqHnq6/ml6Dms5Xop6PmnpDvvIzkvJrmmI7noa7mj5DnpLrnlKjmtY/op4jlmajlkI7nq6/miJblrpjmlrnlrqLmiLfnq6/jgIINCi0g5Zu95YaF572R55uY77yI55m+5bqmL+WkuOWFiy/ok53lpY/kupHvvInkuZ/kv53nlZnkuobpgILphY3lmajvvJvpmL/ph4zkupHnm5jmtojotLnogIXniYggQVBJIOerr+eCuemikee5geWPmOWKqO+8jOS8mioq6K+a5a6e5oql6ZSZKirlubbmj5DnpLrnlKjmtY/op4jlmajlkI7nq6/jgIINCi0g55yf5q2j55qEIFNQQe+8iOmhtemdouaYr+epuuWjs+OAgeWGheWuuemdoCBKUyDmuLLmn5PvvInnlKjlj6/pgInlkI7nq68gYG5ldGRpc2tfYnJvd3Nlci5weWDvvJoNCiAgYGBgYmFzaA0KICBwaXAgaW5zdGFsbCBwbGF5d3JpZ2h0ICYmIHBsYXl3cmlnaHQgaW5zdGFsbCBjaHJvbWl1bSAgICMg5Y+q6ZyA6KOF5LiA5qyhDQogIHB5dGhvbiBuZXRkaXNrX2Jyb3dzZXIucHkgJ2h0dHBzOi8vLi4uJyAtLXdhaXQgNSAtLW91dCB1cmxzLmpzb24NCiAgYGBgDQogIOWug+S8muecn+ato+a4suafk+mhtemdouOAgeaooeaLn+eCueWHu+S4i+i9veaMiemSruOAgeaKk+WPlue9kee7nOivt+axgumHjOeahOebtOmTvuOAgioq54us56uL6ISa5pys77yM5LiN5b2x5ZON5Li756iL5bqP6Zu25L6d6LWW5ZKM5Y2V5paH5Lu2IGV4ZeOAgioqDQoNCioq6IO95Yqb6L6555WM77yI6K+05a6e6K+d77yJKirvvJoNCi0g5pSv5oyB5Yy/5ZCN5Y+v6K6/6Zeu55qE5YiG5Lqr6aG177yb6ZyA6KaB55m75b2V55qE572R55uY5b+F6aG755Sx5L2g5o+Q5L6bIENvb2tpZQ0KLSDkuI3noLTop6Pmj5Dlj5bnoIHjgIHkuI3nu5Xov4fpmZDpgJ/jgIHkuI3nqoHnoLTotKblj7fmnYPpmZDigJTigJTpnZ7kvJrlkZjpmZDpgJ/mmK/mnI3liqHnq6/ooYzkuLrvvIzku7vkvZXkuIvovb3lmajpg73nqoHnoLTkuI3kuoYNCi0gT25lRHJpdmUg562J5Liq5Yir5bmz5Y+w5rKh5pyJ6YCC6YWN5Zmo77yM5ou/5Yiw55yf5a6e55u06ZO+5ZCO55So5pmu6YCa5LiL6L295Y2z5Y+vDQoNCiMjIOa1j+iniOWZqOaJqeWxle+8iOaOqOiNkOe7mee9keebmOeUqOaIt++8iQ0KDQpgZXh0ZW5zaW9uL2Ag6YeM5pyJIENocm9tZS9FZGdlIOmAmueUqOaJqeWxle+8iE1hbmlmZXN0IFYz77yJ44CC5Yqg6L295ZCO5Zyo572R55uY6aG16Z2i5Y+z6ZSu5oiW54K55bel5YW35qCP5Zu+5qCH77yM5bCx6IO95omr6aG16Z2i55u06ZO+44CB5LiA6ZSu5LiL6L2944CCKipDb29raWUg55Sx5rWP6KeI5Zmo6Ieq5bex6YCa6L+H5omp5bGVIEFQSSDmj5DkvpvvvIzkuI3nlKggRjEyIOaJi+WKqOWkjeWItu+8jOS5n+e7leW8gOS6huaWsOeJiCBDaHJvbWUg55qE5bqU55So57uR5a6a5Yqg5a+G44CCKioNCg0KYGBgdGV4dA0KY2hyb21lOi8vZXh0ZW5zaW9ucyDihpIg5byA5Y+R6ICF5qih5byPIOKGkiDliqDovb3lt7Lop6PljovnmoTmianlsZXnqIvluo8g4oaSIOmAiSBleHRlbnNpb24g55uu5b2VDQpgYGANCg0K6K+m6KeBIFtleHRlbnNpb24vUkVBRE1FLm1kXShleHRlbnNpb24vUkVBRE1FLm1kKeOAgg0KDQojIyDljovnvKnkuIvovb3kuI7oh6rliqjop6PljovvvIh2MS43LjDvvIkNCg0KLSAqKuS4i+i9veWQjuiHquWKqOino+WOiyoq77yaYHB5dGhvbiBwcm94eWRsLnB5IGRvd25sb2FkIDx1cmw+IC0tZXh0cmFjdGDvvIzmlK/mjIEgemlwIC8gdGFyIC8gdGFyLmd6IC8gdGd6IC8gdGFyLmJ6MiAvIHRhci54eiAvIGd6IC8gYnoyIC8geHogLyAqKnJhcioq77yIenN0IOmcgCBgcGlwIGluc3RhbGwgenN0YW5kYXJkYO+8m3JhciDpnIDmnKzmnLogNy1aaXAg5oiWIFVuUkFS77yJ44CCYC0tZXh0cmFjdC1kaXJgIOaMh+Wumuino+WOi+ebruW9le+8jOm7mOiupOWQjOebruW9leOAgldlYiBVSSDlkozmtY/op4jlmajmianlsZXph4zkuZ/mnInjgIzkuIvovb3lkI7op6PljovjgI3li77pgInmoYbjgIINCi0gKirmtYHlvI/op6PljosqKu+8muacjeWKoeWZqOeUqCBgQ29udGVudC1FbmNvZGluZzogZ3ppcC9kZWZsYXRlL2JyYCDkvKDovpPml7bvvIzovrnkuIvovrnop6Pljovlhpnlh7rvvIznnIHlhoXlrZjjgIINCg0KKirkuLrku4DkuYjkuI3lgZoi5YiG54mH5Y6L57yp5bm26KGM5LiL6L29Iioq77yaSFRUUCBSYW5nZSDkvZznlKjlnKjljovnvKnlkI7nmoTlrZfoioLkuIrvvIzljZXni6zop6Pljovmr4/kuKrliIbniYfkvJrlpLHotKXvvIhnemlwIOa1geaXoOazlemaj+acuuiuv+mXru+8ieOAguato+ehruWBmuazleaYr+WFiOW5tuWPkeS4i+i9veWOi+e8qeWMheWQhOauteOAgeWQiOW5tuOAgeWGjeaVtOS9k+ino+WOi+KAlOKAlOacrOW3peWFt+WwseaYr+i/meagt+OAgg0KDQrlronlhajvvJrop6Pljovml7bmi5Lnu53ot6/lvoTnqb/otorvvIh6aXAtc2xpcO+8ieWSjOe7neWvuei3r+W+hO+8jOi3s+i/h+espuWPt+mTvuaOpS/orr7lpIfmlofku7bjgIINCg0KIyMg5LiL6L295Yiw5ZOqIC8g6Ieq5a6a5LmJ55uu5b2VDQoNCioq6buY6K6kKirvvJrkuI3mjIflrprot6/lvoTml7bvvIzmiYDmnInkuIvovb3ov5vnqIvluo/miYDlnKjnm67lvZXkuIvnmoQgYGRvd25sb2Fkcy9gIOaWh+S7tuWkueOAgg0KDQoqKuiHquWumuS5iSoq77ya5Zyo44CM5L+d5a2Y5Yiw44CN5qGG5aGr5a6M5pW06Lev5b6E77yM5aaCIGBEOi/kuIvovb0vYmlnLmlzb2DjgIJXZWIgVUkg5om56YeP5LiL6L29572R55uY5paH5Lu25pe277yM6L+Z5Liq5qGG5oyJKirnm67lvZUqKuWkhOeQhu+8jOavj+S4quaWh+S7tuS/neeVmeiHquW3seeahOWQjeWtl+OAgg0KDQoqKlBvd2VyU2hlbGwg54mIKirvvJpgcHJveHlkbC5wczFg77yM5Y2V5paH5Lu244CB5peg6ZyAIFB5dGhvbu+8jOWKn+iDveWvuem9kOaguOW/g++8iOS7o+eQhiAvIOWIhuauteW5tuihjCAvIOaWreeCuee7reS8oCAvIOagoemqjOS/ruWkjSAvIFNIQS0yNTbvvInjgIINCg0KIyMg5LiJ56eN55So5rOVDQoNCiMjIyAxLiDni6znq4sgZXhl77yI5peg6ZyAIFB5dGhvbu+8ieKtkA0KDQrkuIvovb0gYGRpc3QvcHJveHktZGwuZXhlYO+8iOaIluS7jiBSZWxlYXNlcyDojrflj5bvvInvvIzlj4zlh7vljbPmiZPlvIDmtY/op4jlmajnlYzpnaLjgILoh6rluKblm77moIfjgIHml6DpnIDlronoo4Xku7vkvZXkuJzopb/jgIINCg0K5Lmf5Y+v5Lul5ZG95Luk6KGM6LCD55So77yIZXhlIOWGheW1jOWujOaVtCBDTEnvvInvvJoNCmBgYGNtZA0KcHJveHktZGwuZXhlIC0taGVscA0KYGBgDQoNCiMjIyAyLiDlm77lvaLnlYzpnaLvvIjmnIkgUHl0aG9u77yJDQoNCmBgYGJhc2gNCiMg5rWP6KeI5ZmoIFVJ77yI5o6o6I2Q77yM5Lu75L2V5bmz5Y+w6YO96IO96LeR77yM5LiN6ZyA6KaBIHRraW50ZXLvvIkNCnB5dGhvbiBwcm94eWRsX3dlYi5weQ0KIyDnhLblkI7miZPlvIAgaHR0cDovLzEyNy4wLjAuMTo4NzY1DQoNCiMgdGtpbnRlciDmoYzpnaIgVUnvvIjpnIDopoEgUHl0aG9uIOiHquW4piB0a2ludGVy77yJDQpweXRob24gcHJveHlkbF9ndWkucHkNCmBgYA0KDQojIyMgMy4g5ZG95Luk6KGMDQoNCmBgYGJhc2gNCnB5dGhvbiBwcm94eWRsLnB5IC0taGVscA0KYGBgDQoNCiMjIOWuieijhQ0KDQpgYGBiYXNoDQojIOebtOaOpeS4i+i9veWNleaWh+S7tuWNs+WPr++8jOaXoOmcgOWuieijheS+nei1lg0KY3VybCAtTyBodHRwczovL3Jhdy5naXRodWJ1c2VyY29udGVudC5jb20vV1VCQVQ5NjQvcHJveHktZGwvbWFpbi9wcm94eWRsLnB5DQpweXRob24gcHJveHlkbC5weSAtLWhlbHANCg0KIyDmiJbogIXlhYvpmobku5PlupMNCmdpdCBjbG9uZSBodHRwczovL2dpdGh1Yi5jb20vV1VCQVQ5NjQvcHJveHktZGwuZ2l0DQpjZCBwcm94eS1kbA0KcHl0aG9uIHByb3h5ZGwucHkgLS1oZWxwDQpgYGANCg0KIyMg55So5rOVDQoNCiMjIyDkuIvovb3vvIjmnIDluLjnlKjvvIkNCg0KYGBgYmFzaA0KIyDotbDmnKzlnLDku6PnkIbkuIvovb3lpKfmlofku7YNCnB5dGhvbiBwcm94eWRsLnB5IGRvd25sb2FkIGh0dHBzOi8vZXhhbXBsZS5jb20vYmlnLmlzbyAtbyBiaWcuaXNvIFwNCiAgICAtLXByb3h5IGh0dHA6Ly8xMjcuMC4wLjE6ODA4MA0KDQojIOW4piBTSEEtMjU2IOagoemqjO+8jOS4i+WujOiHquWKqOaguOWvuQ0KcHl0aG9uIHByb3h5ZGwucHkgZG93bmxvYWQgaHR0cHM6Ly9leGFtcGxlLmNvbS9iaWcuaXNvIC1vIGJpZy5pc28gXA0KICAgIC0tcHJveHkgaHR0cDovLzEyNy4wLjAuMTo4MDgwIFwNCiAgICAtLXNoYTI1NiA5Zjg2ZDA4MTg4NGM3ZDY1OWEyZmVhYTBjNTVhZDAxNWEzYmY0ZjFiMmIwYjgyMmNkMTVkNmMxNWIwZjAwYTA4DQoNCiMg6LCD5L2O5bm25Y+RIC8g6LCD5bCP5YiG5q6177yI5Luj55CG5b6I6ISG5byx5pe277yJDQpweXRob24gcHJveHlkbC5weSBkb3dubG9hZCBodHRwczovL2V4YW1wbGUuY29tL2JpZy5pc28gLW8gYmlnLmlzbyBcDQogICAgLS13b3JrZXJzIDMgLS1jaHVuayA0bSAtLXJldHJpZXMgOCAtLXRpbWVvdXQgOTANCmBgYA0KDQrkuK3mlq3lkI7vvIhDdHJsK0Mg5oiW5o6J57q/77yJKirnm7TmjqXph43ot5HlkIzkuIDmnaHlkb3ku6QqKu+8jOS8muiHquWKqOivuyBgLnByb3h5ZGwuanNvbmAg57ut5Lyg44CC5oOz5LuO5aS05LiL5YqgIGAtLW5vLXJlc3VtZWDjgIINCg0KIyMjIOafpeeci+i/nOerr+aWh+S7tuS/oeaBrw0KDQpgYGBiYXNoDQpweXRob24gcHJveHlkbC5weSBpbmZvIGh0dHBzOi8vZXhhbXBsZS5jb20vYmlnLmlzbyAtLXByb3h5IGh0dHA6Ly8xMjcuMC4wLjE6ODA4MA0KIyBVUkwgLyBTaXplIC8gUmFuZ2Ugc3VwcG9ydCAvIEVUYWcgLyBMYXN0LU1vZGlmaWVkDQpgYGANCg0KIyMjIOmAkOauteagoemqjOS4juS/ruWkje+8iOaguOW/g+S6rueCue+8iQ0KDQpgYGBiYXNoDQojIOWPquajgOafpe+8jOi+k+WHuuaNn+Wdj+auteaVsOmHjw0KcHl0aG9uIHByb3h5ZGwucHkgdmVyaWZ5IGh0dHBzOi8vZXhhbXBsZS5jb20vYmlnLmlzbyBiaWcuaXNvIC0tcHJveHkgaHR0cDovLzEyNy4wLjAuMTo4MDgwDQoNCiMg5qOA5p+l5bm25L+u5aSN77ya5Y+q6YeN5YaZ5o2f5Z2P55qE5q6177yM5LiN5Yqo5a6M5aW955qE6YOo5YiGDQpweXRob24gcHJveHlkbC5weSB2ZXJpZnkgaHR0cHM6Ly9leGFtcGxlLmNvbS9iaWcuaXNvIGJpZy5pc28gXA0KICAgIC0tcHJveHkgaHR0cDovLzEyNy4wLjAuMTo4MDgwIC0tcmVwYWlyDQoNCiMg5bey55+l5q2j56Gu5ZOI5biM5pe277yM5YWI5YGa5pW05paH5Lu2IFNIQS0yNTbvvIjmm7Tlv6vvvInvvIzkuI3nrKblho3pgJDmrrXlrprkvY0NCnB5dGhvbiBwcm94eWRsLnB5IHZlcmlmeSBodHRwczovL2V4YW1wbGUuY29tL2JpZy5pc28gYmlnLmlzbyBcDQogICAgLS1zaGEyNTYgOWY4NmQuLi4gLS1yZXBhaXINCmBgYA0KDQpgLS1yZXBhaXJgIOS8mumAkOauteWQkei/nOerr+ivt+axguivpeWtl+iKguWMuumXtO+8jOWSjOacrOWcsOavlOWvue+8jCoq5Y+q5oqK5LiN5LiA6Ie055qE5q616KaG55uW5YaZ5ZueKirjgILkuIDkuKogOCBHQiDnmoQgSVNPIOWdj+S6huWHoCBNQu+8jOS4jeeUqOmHjeS4iyA4IEdC44CCDQoNCj4g5YmN5o+Q77ya5pyN5Yqh5Zmo5pSv5oyBIEhUVFAgUmFuZ2XvvIhgaW5mb2Ag5ZG95Luk5Lya5ZGK6K+J5L2g77yJ44CC57ud5aSn5aSa5pWwIEhUVFAvRlRQLW92ZXItSFRUUCDplZzlg4/pg73mlK/mjIHjgIINCg0KIyMjIOWPguaVsOmAn+afpQ0KDQp8IOWPguaVsCB8IOivtOaYjiB8IOm7mOiupCB8DQp8LS0tLS0tfC0tLS0tLXwtLS0tLS18DQp8IGAtLXByb3h5IFVSTGAgfCDku6PnkIblnLDlnYDvvJvkuI3loavliJnor7vnjq/looPlj5jph48gfCDnjq/looPlj5jph48gfA0KfCBgLW8sIC0tb3V0cHV0YCB8IOi+k+WHuui3r+W+hCB8IFVSTCDmlofku7blkI0gfA0KfCBgLXcsIC0td29ya2Vyc2AgfCDlubbooYzmrrXmlbAgfCDoh6rliqjvvIhDUFUg57q/56iL5pWw4oiSMn4477yM5LiN6LaF6L+H5q615pWw77yJIHwNCnwgYC0tY2h1bmsgU0laRWAgfCDmr4/mrrXlpKflsI/vvIzmlK/mjIEgYDhtYCAvIGA1MTJrYCB8IGA4bWAgfA0KfCBgLS1uby1yZXN1bWVgIHwg5b+955Wl5bey5pyJ6L+b5bqm77yM5LuO5aS05LiLIHwg5YWzIHwNCnwgYC0tbm8tcGFyYWxsZWxgIHwg5by65Yi25Y2V5rWB77yI5pyN5Yqh5Zmo5LiN5pSv5oyBIFJhbmdlIOaXtuiHquWKqOmZjee6p++8iSB8IOWFsyB8DQp8IGAtLW5vLWtlZXBhbGl2ZWAgfCDlhbPpl63ov57mjqXlpI3nlKjvvIjlhbzlrrnkvJrnoLTlnY8ga2VlcC1hbGl2ZSDnmoTmnI3liqHlmajvvIkgfCDlhbMgfA0KfCBgLS1zaGEyNTYgSEFTSGAgfCDmnJ/mnJvnmoQgU0hBLTI1NiB8IOaXoCB8DQp8IGAtLXRpbWVvdXQgU0VDYCB8IOWNleivt+axgui2heaXtiB8IDYwIHwNCnwgYC0tcmV0cmllcyBOYCB8IOavj+autemHjeivleasoeaVsCB8IDUgfA0KfCBgLS1pbnNlY3VyZWAgfCDot7Pov4cgVExTIOivgeS5puagoemqjO+8iOiHquetvuWQjeermeeCue+8iSB8IOWFsyB8DQp8IGAtLXNlZ21lbnQgU0laRWAgfCBgdmVyaWZ5YCDnmoTmoKHpqozmrrXlpKflsI8gfCBgNG1gIHwNCnwgYC0tcmVwYWlyYCB8IGB2ZXJpZnlgIOaXtuS/ruWkjeaNn+Wdj+autSB8IOWFsyB8DQoNCiMjIOW3peS9nOWOn+eQhg0KDQoxLiBgcHJvYmVg77ya5YWI5Y+RIGBIRUFEYO+8jOaLv+aWh+S7tuWkp+Wwj+OAgUVUYWfjgIHmmK/lkKbmlK/mjIEgUmFuZ2XjgIJIRUFEIOiiq+aLpuWwsemAgOWMluaIkCAxIOWtl+iKgueahCBgR0VUIFJhbmdlYCDmjqLmtYvjgIINCjIuIGBkb3dubG9hZGDvvJrmjIkgYC0tY2h1bmtgIOaKiuaWh+S7tuWIh+aIkOiLpeW5suWtl+iKguWMuumXtO+8jOe6v+eoi+axoOW5tuWPkeivt+axgu+8jOavj+S4qiB3b3JrZXIg55SoKirni6znq4vmlofku7blj6Xmn4QqKuWGmeWFpeiHquW3seeahOWMuumXtO+8iOaXoOmUgeernuS6ie+8ieOAguaVsOaNruS7pSAyNTYgS0Ig5Z2X5rWB5byP5YaZ5Ye677yMKirlhoXlrZjmgZLlrpoqKuS4jemaj+auteWkp+Wwj+WinumVv+OAguavj+auteaIkOWKn+WQjuaKiuauteWPt+WGmei/myBgLnByb3h5ZGwuanNvbmDvvIjmnIDlpJrmr4/np5LlhpnkuIDmrKHvvIzpgb/lhY3no4Hnm5jmipbliqjvvInjgIINCjMuIOS4reaWremHjei3ke+8muivu+WPliBzdGF0Ze+8jOi3s+i/h+W3suWujOaIkOaute+8jOWPquihpee8uuWPo+OAguS8oOi+k+S4remAlOaOiee6v+aXtu+8jOS7jioq5pat5o6J55qE57K+56Gu5a2X6IqC5L2N572uKirph43ov57vvIzkuI3ph43kvKDmlbTmrrXjgIINCjQuIGB2ZXJpZnlg77ya5ZCM5qC35YiH5q6177yM6buY6K6k5bm25Y+R5qCh6aqM77yI5oyJIENQVe+8jDJ+MTLvvIxgLXdgIOWPr+iwg++8ie+8jOmAkOauteivt+axgui/nOerr+Wtl+iKguWSjOacrOWcsOavlOWvue+8m2AtLXJlcGFpcmAg5Y+q6YeN5YaZ5beu5byC5q6144CCDQoNCui/m+W6puWPquWJqeWNleS4quaWh+S7tiArIOS4gOS4quWHoCBLQiDnmoQgc3RhdGUg5paH5Lu277yM5rKh5pyJ5pWw5o2u5bqT44CB5rKh5pyJ5Li05pe255uu5b2V6Iao6IOA44CCDQoNCiMjIyB2MS4xLjAg5oCn6IO95aKe5by6DQoNCnwg5LyY5YyWIHwg5pWI5p6cIHwNCnwtLS0tLS18LS0tLS0tfA0KfCDmtYHlvI/lnZfkvKDovpMgfCDlhoXlrZjku44gTyjmrrXmlbDDl+auteWkp+Wwjykg6ZmN5YiwIE8o5bm25Y+R5pWww5cyNTZLQikgfA0KfCDmlq3mtYHmjInlrZfoioLnu63or7sgfCDmjonnur/kuI3lho3ph43kvKDmlbTmrrXvvIzng4Lku6PnkIbkuIvnnIHlpKfph4/mtYHph48gfA0KfCDlubbooYzmoKHpqowv5L+u5aSNIHwgYHZlcmlmeSAtdyAxMmAg5aSa5q615bm25Y+R77yI5Z+65YeG5rWLIDgg5bm25Y+R57qmIDEuNnjvvIzpq5jlu7bov5/nvZHnu5zmm7TmmI7mmL7vvIl8DQp8IOeLrOeri+aWh+S7tuWPpeafhCB8IOa2iOmZpOWGmeebmOmUgeernuS6iSB8DQp8IHN0YXRlIOWGmeWFpeiKgua1gSB8IDIwMDAg5q6155qE5LiL6L295LuOIDIwMDAg5qyh5YaZ55uY6ZmN5YiwIOKJpCDml7bplb/np5LmlbAgfA0KfCDpgJ/luqYgRU1BIOW5s+a7kSB8IOi/m+W6puaYvuekuuS4jeWGjei3s+WKqCB8DQp8IOavj+e6v+eoi+eLrOeriyBvcGVuZXIgfCDpgb/lhY0gSFRUUCBoYW5kbGVyIOi3qOe6v+eoi+WFseS6q+eKtuaAgSB8DQp8ICoqSFRUUCBrZWVwLWFsaXZlIOi/nuaOpeWkjeeUqCoq77yIdjEuMy4w77yJIHwg5q+P5LiqIHdvcmtlciDkuIDmnaHplb/ov57mjqXvvIznnIHmjonmr4/mrrXkuIDmrKEgVExTIOaPoeaJi+OAguWunua1iyAyMCDmrrXkuIvovb3vvJpUQ1Ag6L+e5o6lIDIx4oaSNe+8iDQuMnjvvInvvIzogJfml7YgMC40NHPihpIwLjI5c++8iCoqMS41MXgg5Yqg6YCfKirvvInvvJvku6PnkIblnLrmma/mj6HmiYvmm7TotLXvvIzmlLbnm4rmm7TlpKcgfA0KfCAqKua1geW8jyBTSEEtMjU2KirvvIh2MS40LjDvvIkgfCDkuIvovb3ml7bmjInmrrXpobrluo/lkIzmraXnrpflk4jluIzvvIzkuI3lho3kuozmrKHor7vnm5jjgII4IEdCIOaWh+S7tuecgee6piA0MCDnp5LvvIjmoKHpqowgMjA0IE1CL3PvvIkgfA0KfCAqKuaJuemHj+i/m+W6puabtOaWsCoq77yIdjEuNC4w77yJIHwg5q+PIH4xTUIg5Yqg5LiA5qyh6ZSB77yI5Y6f5q+PIDI1NktC77yJ77yM6ZSB56ue5LqJ6ZmNIDQg5YCNIHwNCg0KIyMg5rWL6K+VDQoNCmBgYGJhc2gNCnB5dGhvbiAtbSB1bml0dGVzdCAtdiB0ZXN0X3Byb3h5ZGwNCmBgYA0KDQoxMiDkuKrmtYvor5Xopobnm5bvvJrlhYPmlbDmja7mjqLmtYvjgIHlubbooYzkuIvovb3jgIFTSEEtMjU2IOagoemqjC/lpLHotKXjgIHmlq3ngrnnu63kvKDjgIHpgJDmrrXmoKHpqozvvIjlkKvlubbooYzvvInjgIHmjZ/lnY/mo4DmtYvkuI7kv67lpI3jgIHmtYHlvI/lnZfkvKDovpPjgIEqKuaWrea1gee7reS8oCoq77yI5qih5ouf5oiq5pat5ZON5bqU77yJ44CC5rWL6K+V55So5YaF572uIEhUVFAg5pyN5Yqh5Zmo5qih5oufIFJhbmdlIOWTjeW6lO+8jOS4jemcgOimgeWklue9keOAgg0KDQojIyDnnJ/lrp7lnLrmma8NCg0K6L+Z5Liq6aG555uu5o+Q54K86Ieq5LiA5Liq6KKr54OC572R57uc5oqY56Oo55qE5Zy65pmv77ya5p+Q5Y+w5py65Zmo5Ye65rW35b+F6aG76LWw5LiN56iz5a6a55qE5pys5Zyw5Luj55CG77yM5LiL6L29IDggR0IgSVNPIOaXtuaWreaWree7ree7re+8jOaWh+S7tui/mOWHuueOsOWdj+Wdl+OAguS8oOe7n+eahCBgd2dldCAtY2Ag5Y+q6IO957ut5Lyg5pyA5ZCO5LiA5Liq6L+e5o6l77yM5peg5rOV5a6a5L2N5Z2P5Z2X77ybYHByb3h5LWRsYCDnmoQgYHZlcmlmeSAtLXJlcGFpcmAg6IO95Zyo5Yeg5YiG6ZKf5YaF5Y+q5L+u6KGl5o2f5Z2P55qE5Yeg5q6177yM6ICM5LiN5piv6YeN5LiL5pW055uY44CCDQoNCiMjIExpY2Vuc2UNCg0KW01JVE5DLTEuMF0oTElDRU5TRSkgKE5vIENsYXVkZSkgwqkgV1VCQVQ5NjQNCg==
+# proxy-dl
+
+[English README](README_EN.md)
+
+# 8 GB 的 ISO 坏了几 MB？只补坏段，不重下。
+
+烂网络下大文件下载的三个噩梦——**下到一半断线、代理时快时慢、下完才发现损坏**——`proxy-dl` 一次解决：
+
+| 场景 | 普通下载器 | proxy-dl |
+|------|-----------|----------|
+| 断线了 | 从头再来 | 从断掉的**字节位置**继续 |
+| 代理不稳 | 单连接卡死 | 多段并行 + 自动退避重试 |
+| 文件损坏 | 整个重下 8 GB | `verify --repair` **只重写坏的那几段** |
+| 没装 Python | — | 双击 exe 就能用 |
+
+**30 秒上手**：
+
+```sh
+# 下载（自动并发、断点续传）
+python proxydl.py download https://example.com/big.iso
+
+# 下完发现坏块？只补坏的
+python proxydl.py verify big.iso --url https://example.com/big.iso --repair
+```
+
+或者**双击 exe** → 浏览器界面自动打开 → 贴链接 → 下载。就这么简单。
+
+![proxy-dl 浏览器界面](https://150.158.47.128:8443/proxy-dl-screenshot.png)
+
+## 特性
+
+- ✅ **显式代理** — `--proxy http://127.0.0.1:8080`，也自动读取 `HTTP_PROXY` / `HTTPS_PROXY` 环境变量
+- ✅ **分段并行** — 默认按 CPU 线程数自动并发（留 2~8 线程给系统，且不超过段数），烂代理下单段超时不再拖垮整个下载
+- ✅ **断点续传** — 每段完成即落盘，中断后重跑自动跳过已完成段
+- ✅ **逐段校验修复** — `verify --repair` 逐段和远端比对，只重写损坏的那几段（ISO 坏块克星）
+- ✅ **SHA-256 校验** — 下载后或校验时验哈希
+- ✅ **指数退避重试** — 网络抖动自动重试，不会一次失败就放弃
+- ✅ **断流续读** — 传到一半掉线，从断掉的字节位置继续，不重传整段
+- ✅ **图形界面** — 浏览器 UI（零依赖、跨平台）或 tkinter 桌面 UI
+- ✅ **独立 exe** — Windows 单文件，无需安装 Python，双击即用
+- ✅ **核心零依赖** — 下载引擎只用 Python 标准库（3.8+），Windows / Linux / macOS 通吃。部分增强功能按需加载：`pycryptodome`（旧版 Chrome Cookie 解密，exe 已内置）、7-Zip/UnRAR 或 `rarfile`（RAR）、`zstandard`（.zst）、`playwright`/`selenium`（浏览器 JS 渲染后端）。**缺任何一个都不影响核心下载**，只是对应功能不可用并给出提示。
+
+## 网盘分享链接 + 提取码（v1.2.0 新增）
+
+在 Web UI 顶部的「网盘分享链接」区：
+
+**页面分两版**：默认「简易版」只需贴链接 + 点下载（自动识别网盘分享链接）；「高级版」提供提取码、Cookie、并发/分段/校验等全部选项。切换会记住选择。
+
+**Cookie 自动读取**（点 Cookie 框旁的「自动读取」）：自动从本机浏览器已登录会话里取该站点 Cookie 填入。
+
+浏览器适配：
+
+| 浏览器 | 支持情况 |
+|--------|----------|
+| Firefox | ✅ 明文存储，可直接自动读取（最省事） |
+| Chrome / Edge 旧版 | ✅ v10/v11 加密，用 DPAPI 解密读取 |
+| Chrome / Edge 新版（127+） | ❌ 应用绑定加密（v20/v21），刻意防外部读取——会明确提示，请用 Firefox 或手动复制 |
+| 浏览器正在运行且锁定数据库 | ⚠️ 提示完全关闭浏览器后重试 |
+| Brave / Chromium | ✅ 同 Chrome 逻辑（Linux/macOS 路径已适配） |
+
+**按系统的密钥来源**：Windows 从 `Local State` 取密钥经 DPAPI 解密；macOS 从系统钥匙串取 `Safe Storage` 密码，用 PBKDF2-HMAC-SHA1 派生；Linux 多为明文。三平台都已适配，AES 解密统一需要 `pycryptodome`。
+
+命令行：`python cookie_helper.py --list-browsers` 看本机识别到哪些浏览器；`python cookie_helper.py --drive baidu --json` 读取指定站点。解密加密 Cookie 需要 `pycryptodome`（`pip install pycryptodome`）；exe 已内置，浏览器 UI 点「自动读取」即可。
+
+## 多系统适配（说实话）
+
+| 平台 | 核心下载 | 浏览器 UI | Cookie 自动读取 | RAR 解压 | 安装包 |
+|------|---------|----------|----------------|---------|--------|
+| Windows | ✅ | ✅ | ✅（旧版加密可读） | ✅ 装 7-Zip/UnRAR | ✅ setup.exe / 便携 zip / 单文件 exe |
+| macOS | ✅ | ✅ | ✅ Keychain 派生 | ⚠️ 需 `brew install p7zip`/unrar | ✅ 通用 tar.gz（需 Python 3.8+） |
+| Linux | ✅ | ✅ | ✅ 多为明文 | ⚠️ 需装 unrar/p7zip | ✅ 通用 tar.gz（需 Python 3.8+） |
+
+- **核心引擎和浏览器 UI 三平台完全一致**——这是"通吃"真正覆盖的部分。
+- **Windows**：Release 里有 setup.exe（安装向导跟随系统语言）、便携 zip、单文件 exe，都无需 Python。
+- **macOS/Linux**：下载 Release 里的 `proxy-dl-universal.tar.gz`（仅 77 KB），解压后 `./proxy-dl-unix.sh` 启动浏览器 UI，需系统已有 Python 3.8+。
+- **独立 exe 和 PowerShell 版只支持 Windows**；macOS/Linux 若想要单文件，可自行 `pip install pyinstaller` 打包。
+- 浏览器扩展（Chrome/Edge）三平台通用。
+
+**手动获取 Cookie**（高级版网盘面板有「? 怎么获取 Cookie？」帮助）：
+1. 用 Chrome / Edge 登录对应网盘网页
+2. 按 `F12` → `Network`（网络）标签
+3. 刷新页面，点列表里任意一个请求
+4. 右侧 `Headers` → `Request Headers` → 找到 `Cookie:`
+5. 复制冒号后**整行**粘贴到 Cookie 框
+
+公开分享通常不用填；只有提示"需要登录"时才需要。Cookie 等同登录凭据，**不要发给别人或提交到公开仓库**，本工具只在本地请求里带上它。
+
+1. 粘贴分享链接（Google Drive / OneDrive / Dropbox / pCloud / MEGA / 百度 / 夸克 / 蓝奏云 / 任意直链）
+2. 填提取码（如果有）
+3. 需要登录才能列目录的网盘，填你自己的 Cookie
+4. 点「解析文件列表」→ 勾选想下的文件 → 「下载选中」
+
+命令行也能解析：
+
+```bash
+python netdisk.py 'https://pan.baidu.com/s/xxxx' --code abcd
+python netdisk.py <url> --code 1234 --cookie 'BDUSS=...' --json
+```
+
+解析出的文件会连同必要的 UA / Cookie 请求头一起交给分段下载引擎。
+
+**JS 渲染页面怎么处理？**
+- **国际网盘为主**：Google Drive / OneDrive / Dropbox / pCloud 都有内置适配器，直接解析公开分享链接拿到直链，零依赖又快。
+- **MEGA** 是客户端加密（密钥在 URL `#` 片段里），服务端无法解析，会明确提示用浏览器后端或官方客户端。
+- 国内网盘（百度/夸克/蓝奏云）也保留了适配器；阿里云盘消费者版 API 端点频繁变动，会**诚实报错**并提示用浏览器后端。
+- 真正的 SPA（页面是空壳、内容靠 JS 渲染）用可选后端 `netdisk_browser.py`：
+  ```bash
+  pip install playwright && playwright install chromium   # 只需装一次
+  python netdisk_browser.py 'https://...' --wait 5 --out urls.json
+  ```
+  它会真正渲染页面、模拟点击下载按钮、抓取网络请求里的直链。**独立脚本，不影响主程序零依赖和单文件 exe。**
+
+**能力边界（说实话）**：
+- 支持匿名可访问的分享页；需要登录的网盘必须由你提供 Cookie
+- 不破解提取码、不绕过限速、不突破账号权限——非会员限速是服务端行为，任何下载器都突破不了
+- OneDrive 等个别平台没有适配器，拿到真实直链后用普通下载即可
+
+## 浏览器扩展（推荐给网盘用户）
+
+`extension/` 里有 Chrome/Edge 通用扩展（Manifest V3）。加载后在网盘页面右键或点工具栏图标，就能扫页面直链、一键下载。**Cookie 由浏览器自己通过扩展 API 提供，不用 F12 手动复制，也绕开了新版 Chrome 的应用绑定加密。**
+
+```text
+chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 extension 目录
+```
+
+详见 [extension/README.md](extension/README.md)。
+
+## 压缩下载与自动解压（v1.7.0）
+
+- **下载后自动解压**：`python proxydl.py download <url> --extract`，支持 zip / tar / tar.gz / tgz / tar.bz2 / tar.xz / gz / bz2 / xz / **rar**（zst 需 `pip install zstandard`；rar 需本机 7-Zip 或 UnRAR）。`--extract-dir` 指定解压目录，默认同目录。Web UI 和浏览器扩展里也有「下载后解压」勾选框。
+- **流式解压**：服务器用 `Content-Encoding: gzip/deflate/br` 传输时，边下边解压写出，省内存。
+
+**为什么不做"分片压缩并行下载"**：HTTP Range 作用在压缩后的字节上，单独解压每个分片会失败（gzip 流无法随机访问）。正确做法是先并发下载压缩包各段、合并、再整体解压——本工具就是这样。
+
+安全：解压时拒绝路径穿越（zip-slip）和绝对路径，跳过符号链接/设备文件。
+
+## 下载到哪 / 自定义目录
+
+**默认**：不指定路径时，所有下载进程序所在目录下的 `downloads/` 文件夹。
+
+**自定义**：在「保存到」框填完整路径，如 `D:/下载/big.iso`。Web UI 批量下载网盘文件时，这个框按**目录**处理，每个文件保留自己的名字。
+
+**PowerShell 版**：`proxydl.ps1`，单文件、无需 Python，功能对齐核心（代理 / 分段并行 / 断点续传 / 校验修复 / SHA-256）。
+
+## 三种用法
+
+### 1. 独立 exe（无需 Python）⭐
+
+下载 `dist/proxy-dl.exe`（或从 Releases 获取），双击即打开浏览器界面。自带图标、无需安装任何东西。
+
+也可以命令行调用（exe 内嵌完整 CLI）：
+```cmd
+proxy-dl.exe --help
+```
+
+### 2. 图形界面（有 Python）
+
+```bash
+# 浏览器 UI（推荐，任何平台都能跑，不需要 tkinter）
+python proxydl_web.py
+# 然后打开 http://127.0.0.1:8765
+
+# tkinter 桌面 UI（需要 Python 自带 tkinter）
+python proxydl_gui.py
+```
+
+### 3. 命令行
+
+```bash
+python proxydl.py --help
+```
+
+## 安装
+
+```bash
+# 直接下载单文件即可，无需安装依赖
+curl -O https://raw.githubusercontent.com/WUBAT964/proxy-dl/main/proxydl.py
+python proxydl.py --help
+
+# 或者克隆仓库
+git clone https://github.com/WUBAT964/proxy-dl.git
+cd proxy-dl
+python proxydl.py --help
+```
+
+## 用法
+
+### 下载（最常用）
+
+```bash
+# 走本地代理下载大文件
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --proxy http://127.0.0.1:8080
+
+# 带 SHA-256 校验，下完自动核对
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --proxy http://127.0.0.1:8080 \
+    --sha256 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+# 调低并发 / 调小分段（代理很脆弱时）
+python proxydl.py download https://example.com/big.iso -o big.iso \
+    --workers 3 --chunk 4m --retries 8 --timeout 90
+```
+
+中断后（Ctrl+C 或掉线）**直接重跑同一条命令**，会自动读 `.proxydl.json` 续传。想从头下加 `--no-resume`。
+
+### 查看远端文件信息
+
+```bash
+python proxydl.py info https://example.com/big.iso --proxy http://127.0.0.1:8080
+# URL / Size / Range support / ETag / Last-Modified
+```
+
+### 逐段校验与修复（核心亮点）
+
+```bash
+# 只检查，输出损坏段数量
+python proxydl.py verify https://example.com/big.iso big.iso --proxy http://127.0.0.1:8080
+
+# 检查并修复：只重写损坏的段，不动完好的部分
+python proxydl.py verify https://example.com/big.iso big.iso \
+    --proxy http://127.0.0.1:8080 --repair
+
+# 已知正确哈希时，先做整文件 SHA-256（更快），不符再逐段定位
+python proxydl.py verify https://example.com/big.iso big.iso \
+    --sha256 9f86d... --repair
+```
+
+`--repair` 会逐段向远端请求该字节区间，和本地比对，**只把不一致的段覆盖写回**。一个 8 GB 的 ISO 坏了几 MB，不用重下 8 GB。
+
+> 前提：服务器支持 HTTP Range（`info` 命令会告诉你）。绝大多数 HTTP/FTP-over-HTTP 镜像都支持。
+
+### 参数速查
+
+| 参数 | 说明 | 默认 |
+|------|------|------|
+| `--proxy URL` | 代理地址；不填则读环境变量 | 环境变量 |
+| `-o, --output` | 输出路径 | URL 文件名 |
+| `-w, --workers` | 并行段数 | 自动（CPU 线程数−2~8，不超过段数） |
+| `--chunk SIZE` | 每段大小，支持 `8m` / `512k` | `8m` |
+| `--no-resume` | 忽略已有进度，从头下 | 关 |
+| `--no-parallel` | 强制单流（服务器不支持 Range 时自动降级） | 关 |
+| `--no-keepalive` | 关闭连接复用（兼容会破坏 keep-alive 的服务器） | 关 |
+| `--sha256 HASH` | 期望的 SHA-256 | 无 |
+| `--timeout SEC` | 单请求超时 | 60 |
+| `--retries N` | 每段重试次数 | 5 |
+| `--insecure` | 跳过 TLS 证书校验（自签名站点） | 关 |
+| `--segment SIZE` | `verify` 的校验段大小 | `4m` |
+| `--repair` | `verify` 时修复损坏段 | 关 |
+
+## 工作原理
+
+1. `probe`：先发 `HEAD`，拿文件大小、ETag、是否支持 Range。HEAD 被拦就退化成 1 字节的 `GET Range` 探测。
+2. `download`：按 `--chunk` 把文件切成若干字节区间，线程池并发请求，每个 worker 用**独立文件句柄**写入自己的区间（无锁竞争）。数据以 256 KB 块流式写出，**内存恒定**不随段大小增长。每段成功后把段号写进 `.proxydl.json`（最多每秒写一次，避免磁盘抖动）。
+3. 中断重跑：读取 state，跳过已完成段，只补缺口。传输中途掉线时，从**断掉的精确字节位置**重连，不重传整段。
+4. `verify`：同样切段，默认并发校验（按 CPU，2~12，`-w` 可调），逐段请求远端字节和本地比对；`--repair` 只重写差异段。
+
+进度只剩单个文件 + 一个几 KB 的 state 文件，没有数据库、没有临时目录膨胀。
+
+### v1.1.0 性能增强
+
+| 优化 | 效果 |
+|------|------|
+| 流式块传输 | 内存从 O(段数×段大小) 降到 O(并发数×256KB) |
+| 断流按字节续读 | 掉线不再重传整段，烂代理下省大量流量 |
+| 并行校验/修复 | `verify -w 12` 多段并发（基准测 8 并发约 1.6x，高延迟网络更明显）|
+| 独立文件句柄 | 消除写盘锁竞争 |
+| state 写入节流 | 2000 段的下载从 2000 次写盘降到 ≤ 时长秒数 |
+| 速度 EMA 平滑 | 进度显示不再跳动 |
+| 每线程独立 opener | 避免 HTTP handler 跨线程共享状态 |
+| **HTTP keep-alive 连接复用**（v1.3.0） | 每个 worker 一条长连接，省掉每段一次 TLS 握手。实测 20 段下载：TCP 连接 21→5（4.2x），耗时 0.44s→0.29s（**1.51x 加速**）；代理场景握手更贵，收益更大 |
+| **流式 SHA-256**（v1.4.0） | 下载时按段顺序同步算哈希，不再二次读盘。8 GB 文件省约 40 秒（校验 204 MB/s） |
+| **批量进度更新**（v1.4.0） | 每 ~1MB 加一次锁（原每 256KB），锁竞争降 4 倍 |
+
+## 测试
+
+```bash
+python -m unittest -v test_proxydl
+```
+
+12 个测试覆盖：元数据探测、并行下载、SHA-256 校验/失败、断点续传、逐段校验（含并行）、损坏检测与修复、流式块传输、**断流续传**（模拟截断响应）。测试用内置 HTTP 服务器模拟 Range 响应，不需要外网。
+
+## 真实场景
+
+这个项目提炼自一个被烂网络折磨的场景：某台机器出海必须走不稳定的本地代理，下载 8 GB ISO 时断断续续，文件还出现坏块。传统的 `wget -c` 只能续传最后一个连接，无法定位坏块；`proxy-dl` 的 `verify --repair` 能在几分钟内只修补损坏的几段，而不是重下整盘。
+
+## License
+
+[MITNC-1.0](LICENSE) (No Claude) © WUBAT964
